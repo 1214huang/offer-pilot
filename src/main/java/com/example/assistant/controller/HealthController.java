@@ -12,6 +12,16 @@ import java.util.Map;
 @RestController
 public class HealthController {
 
+    /** 根路径：给人看的服务信息，避免直接访问 / 时看到 500 */
+    @GetMapping("/")
+    public Map<String, String> root() {
+        return Map.of(
+                "service", "OfferPilot API",
+                "status", "ok",
+                "health", "/api/health"
+        );
+    }
+
     /** 浏览器访问 /api/health，返回 {"status":"ok"} 就说明服务正常 */
     @GetMapping("/api/health")
     public Map<String, String> health() {

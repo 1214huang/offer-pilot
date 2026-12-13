@@ -6,6 +6,14 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
 
 ![OfferPilot 登录页](docs/screenshots/login.png)
 
+## 在线 Demo
+
+| 项目 | 地址 |
+|---|---|
+| 前端 | https://1214huang.github.io/offer-pilot/ |
+| 后端 API | https://offer-pilot-production-b6e971d8.up.railway.app |
+| 演示账号 | `demo` / `demo123456` |
+
 ## 功能
 
 - 注册 / 登录，JWT 鉴权
@@ -98,9 +106,9 @@ Java, Spring Boot, MySQL
 
 演示环境使用 H2 内存库，服务重启后数据会重置。
 
-### 后端部署（Render / Railway）
+### 后端部署（Railway）
 
-项目根目录的 `Dockerfile` 可直接构建后端。部署时设置：
+项目根目录的 `Dockerfile` 可直接构建后端。当前演示环境部署在 Railway，配置：
 
 ```text
 SPRING_PROFILES_ACTIVE=demo
@@ -114,15 +122,27 @@ APP_CORS_ALLOWED_ORIGINS=*
 /api/health
 ```
 
-### 前端部署（Vercel / Netlify）
+### 前端部署（GitHub Pages）
 
-- Root Directory：`frontend`
-- Build Command：`npm run build`
-- Output Directory：`dist`
-- 环境变量：
+前端通过 `.github/workflows/deploy-frontend.yml` 自动构建并发布到 GitHub Pages。
+
+仓库设置：
 
 ```text
-VITE_API_BASE=https://你的后端地址/api
+Settings → Pages → Build and deployment → Source: GitHub Actions
+```
+
+访问地址：
+
+```text
+https://1214huang.github.io/offer-pilot/
+```
+
+构建时使用：
+
+```text
+VITE_BASE=/offer-pilot/
+VITE_API_BASE=https://offer-pilot-production-b6e971d8.up.railway.app/api
 ```
 
 ## API

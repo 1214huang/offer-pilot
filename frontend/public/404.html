@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OfferPilot</title>
+  </head>
+  <body>
+    <script>
+      // GitHub Pages 刷新 /match 这类子路由会 404，先记住地址再回首页，由 Vue Router 恢复
+      sessionStorage.setItem('redirect', window.location.href)
+      window.location.replace('/offer-pilot/')
+    </script>
+  </body>
+</html>

@@ -7,7 +7,8 @@ import Dashboard from '../views/Dashboard.vue'
 
 // 路由表：/login 是登录页，其余页面都放在 Layout 里面
 const router = createRouter({
-  history: createWebHistory(),
+  // BASE_URL 会跟着 Vite 的 base 走：本地是 /，GitHub Pages 是 /offer-pilot/
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/login', component: Login },
     {
