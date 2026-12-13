@@ -2,6 +2,7 @@ package com.example.assistant.config;
 
 import com.example.assistant.security.AuthInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,6 +22,13 @@ public class WebConfig implements WebMvcConfigurer {
     private final AuthInterceptor authInterceptor;
 
     /**
+     * 允许跨域的前端地址。
+     * 本地默认 localhost:5173；云端可以用 APP_CORS_ALLOWED_ORIGINS 覆盖。
+     */
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
+    private String allowedOrigins;
+
+    /**
      * 所有 /api/** 请求默认都要校验 JWT。
      * 注册、登录、健康检查不需要 token，所以排除掉。
      */
@@ -35,11 +43,11 @@ public class WebConfig implements WebMvcConfigurer {
                 );
     }
 
-    /** 允许本地 Vue 开发服务器跨域访问后端 */
+    /** 允许前端地址跨域访问后端；云端可通过环境变量配置 */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+                .allowedOriginPatterns(allowedOrigins.split(","))
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*");
     }

@@ -1,6 +1,6 @@
 server:
-  # 后端端口，前端开发服务器会把 /api 代理到这里
-  port: 8080
+  # 本地默认 8080；Render/Railway 会注入 PORT 环境变量
+  port: ${PORT:8080}
 
 spring:
   application:

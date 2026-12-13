@@ -88,6 +88,43 @@ http://localhost:5173
 Java, Spring Boot, MySQL
 ```
 
+## 云端演示
+
+仓库内置了 `demo` 配置和演示数据，适合部署公网 Demo：
+
+| 账号 | 密码 |
+|---|---|
+| `demo` | `demo123456` |
+
+演示环境使用 H2 内存库，服务重启后数据会重置。
+
+### 后端部署（Render / Railway）
+
+项目根目录的 `Dockerfile` 可直接构建后端。部署时设置：
+
+```text
+SPRING_PROFILES_ACTIVE=demo
+JWT_SECRET=换成一串至少 32 位的随机字符串
+APP_CORS_ALLOWED_ORIGINS=*
+```
+
+健康检查地址：
+
+```text
+/api/health
+```
+
+### 前端部署（Vercel / Netlify）
+
+- Root Directory：`frontend`
+- Build Command：`npm run build`
+- Output Directory：`dist`
+- 环境变量：
+
+```text
+VITE_API_BASE=https://你的后端地址/api
+```
+
 ## API
 
 | 方法 | 路径 | 说明 | 鉴权 |

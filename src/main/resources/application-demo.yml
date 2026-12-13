@@ -1,0 +1,24 @@
+# 云端演示配置：
+# - 使用 H2 内存库，重启后数据重置
+# - 启动时自动建表并插入演示数据
+# - 关闭 H2 控制台，避免公网暴露
+spring:
+  datasource:
+    url: "jdbc:h2:mem:offerpilot;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE"
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:demo-data.sql
+  h2:
+    console:
+      enabled: false
+
+app:
+  jwt:
+    # 生产环境请通过 JWT_SECRET 环境变量覆盖
+    secret: ${JWT_SECRET:offerpilot-demo-secret-change-me-2026-32bytes}
+    expire-minutes: 1440

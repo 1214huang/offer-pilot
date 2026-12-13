@@ -1,0 +1,11 @@
+target
+.git
+.gitignore
+.idea
+.idea.bak-*
+data
+frontend
+docs
+README.md
+mvnw
+mvnw.cmd

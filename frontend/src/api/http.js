@@ -1,9 +1,10 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
-// 统一的 axios 实例：baseURL 是 /api，开发时由 Vite 代理到 8080
+// 统一的 axios 实例：本地默认 /api，由 Vite 代理到 8080
+// 生产环境可用 VITE_API_BASE 指向后端完整地址，例如 https://xxx.onrender.com/api
 const http = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE || '/api',
   timeout: 15000
 })
 
