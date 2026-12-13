@@ -18,6 +18,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 用户业务实现。
+ * 负责注册、登录、查询资料，以及密码加密和 JWT 签发。
+ */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -26,9 +30,11 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
 
+    /** 注册：先查重，再加密密码，最后写入数据库并返回 token */
     @Override
     public AuthResponse register(RegisterRequest request) {
         String username = request.getUsername().trim();
+        // 用户名必须唯一
         Long count = userMapper.selectCount(
                 new LambdaQueryWrapper<User>().eq(User::getUsername, username)
         );
@@ -38,6 +44,7 @@ public class UserServiceImpl implements UserService {
 
         User user = new User();
         user.setUsername(username);
+        // 只存 BCrypt 哈希，不存明文密码
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setSkills(joinSkills(request.getSkills()));
         user.setCreatedAt(LocalDateTime.now());
@@ -46,6 +53,7 @@ public class UserServiceImpl implements UserService {
         return buildAuthResponse(user);
     }
 
+    /** 登录：按用户名查用户，再用 BCrypt 比对密码 */
     @Override
     public AuthResponse login(LoginRequest request) {
         User user = userMapper.selectOne(
@@ -57,6 +65,7 @@ public class UserServiceImpl implements UserService {
         return buildAuthResponse(user);
     }
 
+    /** 根据 token 里的 userId 查当前用户资料 */
     @Override
     public UserProfile getProfile(Long userId) {
         User user = userMapper.selectById(userId);
@@ -66,11 +75,13 @@ public class UserServiceImpl implements UserService {
         return new UserProfile(user.getId(), user.getUsername(), splitSkills(user.getSkills()));
     }
 
+    /** 生成 token，并组装返回给前端的数据 */
     private AuthResponse buildAuthResponse(User user) {
         String token = jwtUtil.generate(user.getId(), user.getUsername());
         return new AuthResponse(token, user.getId(), user.getUsername(), splitSkills(user.getSkills()));
     }
 
+    /** 把 List<String> 技能转成逗号分隔字符串，方便存一列 */
     private String joinSkills(List<String> skills) {
         if (skills == null || skills.isEmpty()) {
             return "";
@@ -82,6 +93,7 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.joining(","));
     }
 
+    /** 把数据库里的逗号分隔技能还原成 List */
     private List<String> splitSkills(String skills) {
         if (skills == null || skills.isBlank()) {
             return List.of();

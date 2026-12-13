@@ -5,16 +5,20 @@ import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
+// 从 localStorage 取当前登录用户名，显示在左下角
 const username = localStorage.getItem('username') || '同学'
 
+// 左侧导航配置
 const navs = [
   { path: '/match', label: 'JD 匹配', index: '01' },
   { path: '/apply', label: '投递记录', index: '02' },
   { path: '/dashboard', label: '数据看板', index: '03' }
 ]
 
+// 当前高亮菜单
 const active = computed(() => route.path)
 
+// 退出：清 token，回到登录页
 function logout() {
   localStorage.removeItem('token')
   localStorage.removeItem('username')
@@ -27,6 +31,7 @@ function logout() {
 <template>
   <div class="shell">
     <aside class="sidebar">
+      <!-- 品牌区 -->
       <div class="brand">
         <div class="logo">OP</div>
         <div class="brand-text">
@@ -35,6 +40,7 @@ function logout() {
         </div>
       </div>
 
+      <!-- 三个功能页的导航 -->
       <nav class="nav">
         <router-link
           v-for="item in navs"
@@ -48,6 +54,7 @@ function logout() {
         </router-link>
       </nav>
 
+      <!-- 当前用户和退出按钮 -->
       <div class="sidebar-foot">
         <div class="user">
           <span class="avatar">{{ username.slice(0, 1).toUpperCase() }}</span>
@@ -60,6 +67,7 @@ function logout() {
       </div>
     </aside>
 
+    <!-- 右侧内容区，具体页面由路由决定 -->
     <main class="main">
       <router-view />
     </main>

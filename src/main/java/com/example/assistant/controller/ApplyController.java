@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 投递记录接口入口。
+ * 增删改查都从 token 里取 userId，不信任前端传用户 id。
+ */
 @RestController
 @RequestMapping("/api/apply")
 @RequiredArgsConstructor
@@ -26,18 +30,21 @@ public class ApplyController {
 
     private final ApplyService applyService;
 
+    /** 新增投递 */
     @PostMapping
     public Result<ApplyItem> create(@RequestAttribute("userId") Long userId,
                                     @Valid @RequestBody ApplyRequest request) {
         return Result.ok(applyService.create(userId, request));
     }
 
+    /** 查询列表，status 可选：0 投递 / 1 笔试 / 2 面试 / 3 Offer / 4 拒绝 */
     @GetMapping("/list")
     public Result<List<ApplyItem>> list(@RequestAttribute("userId") Long userId,
                                         @RequestParam(required = false) Integer status) {
         return Result.ok(applyService.list(userId, status));
     }
 
+    /** 修改投递 */
     @PutMapping("/{id}")
     public Result<ApplyItem> update(@RequestAttribute("userId") Long userId,
                                     @PathVariable Long id,
@@ -45,6 +52,7 @@ public class ApplyController {
         return Result.ok(applyService.update(userId, id, request));
     }
 
+    /** 删除投递 */
     @DeleteMapping("/{id}")
     public Result<Void> delete(@RequestAttribute("userId") Long userId,
                                @PathVariable Long id) {

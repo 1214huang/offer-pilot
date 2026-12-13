@@ -1,3 +1,7 @@
+# 技能词典：标准名,别名1,别名2
+# 匹配时会把 JD 文本和这些别名比对，命中后返回标准名
+# 例如 Java,java,jdk 表示：JD 里出现 Java 或 JDK，都算命中 Java
+
 Java,java,jdk
 Spring Boot,spring boot,springboot
 Spring Cloud,spring cloud,springcloud

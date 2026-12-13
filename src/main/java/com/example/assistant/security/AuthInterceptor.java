@@ -6,6 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+/**
+ * 登录拦截器。
+ * 请求进入 Controller 之前，先检查 Authorization: Bearer <token>。
+ * 校验通过后把 userId 放进 request，Controller 可以直接取当前用户。
+ */
 @Component
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
@@ -14,6 +19,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        // 浏览器跨域预检请求直接放行
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
@@ -34,6 +40,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
     }
 
+    /** 返回 401，前端收到后会跳回登录页 */
     private void writeUnauthorized(HttpServletResponse response) throws Exception {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setCharacterEncoding("UTF-8");

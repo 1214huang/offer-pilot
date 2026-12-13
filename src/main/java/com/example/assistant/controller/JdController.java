@@ -16,6 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * JD 匹配接口入口。
+ * 两个接口都需要登录，token 由 AuthInterceptor 统一校验。
+ */
 @RestController
 @RequestMapping("/api/jd")
 @RequiredArgsConstructor
@@ -23,12 +27,14 @@ public class JdController {
 
     private final JdService jdService;
 
+    /** 粘贴 JD 做匹配，返回分数、命中技能、缺失技能 */
     @PostMapping("/match")
     public Result<JdMatchResponse> match(@RequestAttribute("userId") Long userId,
                                          @Valid @RequestBody JdMatchRequest request) {
         return Result.ok(jdService.match(userId, request));
     }
 
+    /** 查询当前用户的匹配历史 */
     @GetMapping("/history")
     public Result<List<JdHistoryItem>> history(@RequestAttribute("userId") Long userId) {
         return Result.ok(jdService.history(userId));

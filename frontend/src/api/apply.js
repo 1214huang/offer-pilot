@@ -1,3 +1,4 @@
+// 投递记录与统计相关接口
 import http from './http'
 
 export const createApply = (data) => http.post('/apply', data)

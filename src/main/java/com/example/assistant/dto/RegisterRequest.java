@@ -7,6 +7,7 @@ import lombok.Data;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 注册接口的请求体：用户名、密码、技能列表 */
 @Data
 public class RegisterRequest {
 

@@ -3,6 +3,7 @@ package com.example.assistant.dto;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+/** 登录接口的请求体：用户名 + 密码 */
 @Data
 public class LoginRequest {
 

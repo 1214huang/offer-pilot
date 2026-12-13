@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.time.LocalDate;
 
+/** 新增/修改投递记录的请求体 */
 @Data
 public class ApplyRequest {
 

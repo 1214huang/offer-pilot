@@ -5,16 +5,19 @@ import { ElMessage } from 'element-plus'
 import { login, register } from '../api/auth'
 
 const router = useRouter()
+// 当前模式：login 登录 / register 注册
 const mode = ref('login')
 const loading = ref(false)
 const formRef = ref()
 
+// 登录和注册共用这份表单
 const form = reactive({
   username: '',
   password: '',
   skillsText: ''
 })
 
+// Element Plus 表单校验规则
 const rules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -26,17 +29,20 @@ const rules = {
   ]
 }
 
+// 切换登录/注册，并清掉上一次的校验提示
 function switchMode(next) {
   mode.value = next
   formRef.value?.clearValidate()
 }
 
+// 登录成功后把 token 和用户信息存本地，后续请求会自动带上
 function saveLogin(data) {
   localStorage.setItem('token', data.token)
   localStorage.setItem('username', data.username)
   localStorage.setItem('userId', data.userId)
 }
 
+// 提交：先做表单校验，再根据当前模式调登录或注册
 async function submit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -65,6 +71,7 @@ async function submit() {
 
 <template>
   <div class="login-page">
+    <!-- 左侧品牌介绍 -->
     <section class="brand-panel">
       <div class="brand-mark">OP</div>
       <h1>OfferPilot</h1>
@@ -79,6 +86,7 @@ async function submit() {
       <div class="brand-foot">Java · Spring Boot · Vue3</div>
     </section>
 
+    <!-- 右侧登录/注册表单 -->
     <section class="form-panel">
       <div class="form-card">
         <h2>{{ mode === 'login' ? '欢迎回来' : '创建账号' }}</h2>

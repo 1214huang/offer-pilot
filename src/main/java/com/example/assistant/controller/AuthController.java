@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 登录注册接口入口。
+ * Controller 只负责收请求、做参数校验、调用 Service，不写业务细节。
+ */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -22,16 +26,19 @@ public class AuthController {
 
     private final UserService userService;
 
+    /** 注册：不需要 token */
     @PostMapping("/register")
     public Result<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         return Result.ok(userService.register(request));
     }
 
+    /** 登录：不需要 token，成功后返回 JWT */
     @PostMapping("/login")
     public Result<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return Result.ok(userService.login(request));
     }
 
+    /** 当前用户信息：userId 由 AuthInterceptor 从 token 解析后放进 request */
     @GetMapping("/me")
     public Result<UserProfile> me(@RequestAttribute("userId") Long userId) {
         return Result.ok(userService.getProfile(userId));

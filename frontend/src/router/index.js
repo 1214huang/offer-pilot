@@ -5,6 +5,7 @@ import Match from '../views/Match.vue'
 import Apply from '../views/Apply.vue'
 import Dashboard from '../views/Dashboard.vue'
 
+// 路由表：/login 是登录页，其余页面都放在 Layout 里面
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -22,6 +23,7 @@ const router = createRouter({
   ]
 })
 
+// 路由守卫：没 token 只能去登录页；已登录就别再回登录页
 router.beforeEach((to) => {
   const token = localStorage.getItem('token')
   if (to.path !== '/login' && !token) return '/login'

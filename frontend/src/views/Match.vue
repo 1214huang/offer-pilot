@@ -3,22 +3,27 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getJdHistory, matchJd } from '../api/jd'
 
+// 示例 JD，方便第一次直接点按钮体验
 const sampleJd = `负责后端服务开发，要求熟悉 Java、Spring Boot、MySQL、Redis，了解 Kafka、Docker、微服务，有高并发经验；前端了解 JavaScript 即可。`
 
+// 左侧表单：岗位标题 + JD 原文
 const form = reactive({
   title: 'Java 后端开发实习生',
   rawText: ''
 })
 
+// result 是当前匹配结果，history 是历史记录
 const loading = ref(false)
 const historyLoading = ref(false)
 const result = ref(null)
 const history = ref([])
 
+// 点“填入示例 JD”时把示例文本放进输入框
 function fillSample() {
   form.rawText = sampleJd
 }
 
+// 开始匹配：校验输入 → 调后端 → 刷新历史
 async function runMatch() {
   if (!form.title.trim()) {
     ElMessage.warning('先填写岗位标题')
@@ -42,6 +47,7 @@ async function runMatch() {
   }
 }
 
+// 页面打开和每次匹配后，都重新拉一次历史
 async function loadHistory() {
   historyLoading.value = true
   try {
@@ -51,12 +57,14 @@ async function loadHistory() {
   }
 }
 
+// 根据分数换颜色：80 以上绿，60 以上橙，否则红
 function scoreColor(score) {
   if (score >= 80) return '#16a34a'
   if (score >= 60) return '#d97706'
   return '#dc2626'
 }
 
+// 把后端返回的时间格式化成“月-日 时:分”
 function formatTime(value) {
   if (!value) return ''
   return new Date(value).toLocaleString('zh-CN', {
@@ -67,6 +75,7 @@ function formatTime(value) {
   })
 }
 
+// 页面加载时先拉历史记录
 onMounted(loadHistory)
 </script>
 
@@ -81,6 +90,7 @@ onMounted(loadHistory)
     </div>
 
     <div class="match-layout">
+      <!-- 左侧：粘贴 JD 的输入区 -->
       <section class="card editor-card">
         <div class="section-head">
           <h2>岗位信息</h2>
@@ -111,6 +121,7 @@ onMounted(loadHistory)
         </div>
       </section>
 
+      <!-- 右侧：匹配结果区 -->
       <section class="card result-card">
         <div class="section-head">
           <h2>匹配结果</h2>
@@ -191,6 +202,7 @@ onMounted(loadHistory)
       </section>
     </div>
 
+    <!-- 底部：最近匹配历史 -->
     <section class="card history-card">
       <div class="section-head">
         <h2>最近匹配</h2>

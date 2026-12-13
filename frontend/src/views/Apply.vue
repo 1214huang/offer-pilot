@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { createApply, deleteApply, listApply, updateApply } from '../api/apply'
 
+// 投递状态：数字和后端保持一致
 const statusOptions = [
   { value: 0, label: '已投递', tag: 'info' },
   { value: 1, label: '笔试', tag: 'warning' },
@@ -11,6 +12,7 @@ const statusOptions = [
   { value: 4, label: '已拒绝', tag: 'danger' }
 ]
 
+// 默认投递日期用今天
 const today = new Date().toISOString().slice(0, 10)
 
 const formRef = ref()
@@ -18,6 +20,7 @@ const loading = ref(false)
 const submitting = ref(false)
 const rows = ref([])
 
+// 新增表单
 const form = reactive({
   company: '',
   position: '',
@@ -26,6 +29,7 @@ const form = reactive({
   note: ''
 })
 
+// 表单校验规则
 const rules = {
   company: [{ required: true, message: '请输入公司名称', trigger: 'blur' }],
   position: [{ required: true, message: '请输入岗位名称', trigger: 'blur' }],
@@ -33,6 +37,7 @@ const rules = {
   appliedAt: [{ required: true, message: '请选择投递日期', trigger: 'change' }]
 }
 
+// 加载当前用户的投递列表
 async function load() {
   loading.value = true
   try {
@@ -42,6 +47,7 @@ async function load() {
   }
 }
 
+// 新增：校验表单 → 调后端 → 清空表单 → 刷新列表
 async function add() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -67,6 +73,7 @@ async function add() {
   }
 }
 
+// 表格里直接改状态，改完调更新接口
 async function changeStatus(row) {
   try {
     await updateApply(row.id, {
@@ -83,6 +90,7 @@ async function changeStatus(row) {
   }
 }
 
+// 删除：先弹确认框，确认后再调删除接口
 async function remove(row) {
   try {
     await ElMessageBox.confirm(
@@ -99,6 +107,7 @@ async function remove(row) {
   await load()
 }
 
+// 页面打开时加载列表
 onMounted(load)
 </script>
 
@@ -112,6 +121,7 @@ onMounted(load)
       <el-button plain @click="load">刷新列表</el-button>
     </div>
 
+    <!-- 新增投递表单 -->
     <section class="card form-card">
       <div class="section-head">
         <h2>新增投递</h2>
@@ -163,6 +173,7 @@ onMounted(load)
       </el-form>
     </section>
 
+    <!-- 投递列表表格 -->
     <section class="card table-card">
       <div class="section-head">
         <h2>我的投递</h2>

@@ -5,6 +5,7 @@ import { getStats } from '../api/apply'
 
 const loading = ref(false)
 const chartRef = ref()
+// 看板统计数据
 const stats = ref({
   total: 0,
   submitted: 0,
@@ -17,6 +18,7 @@ const stats = ref({
 
 let chart = null
 
+// 右侧“进度概览”每一行的配置
 const statusRows = [
   { key: 'submitted', label: '已投递', color: '#64748b' },
   { key: 'written', label: '笔试', color: '#d97706' },
@@ -25,6 +27,7 @@ const statusRows = [
   { key: 'rejected', label: '已拒绝', color: '#dc2626' }
 ]
 
+// 拉统计数据，等 DOM 更新后再画图
 async function load() {
   loading.value = true
   try {
@@ -36,6 +39,7 @@ async function load() {
   }
 }
 
+// 用 ECharts 画状态分布柱状图
 function renderChart() {
   if (!chartRef.value) return
   if (!chart) {
@@ -84,15 +88,18 @@ function renderChart() {
   })
 }
 
+// 浏览器窗口变化时让图表跟着缩放
 function onResize() {
   chart?.resize()
 }
 
+// 页面打开时加载数据并监听窗口大小
 onMounted(() => {
   load()
   window.addEventListener('resize', onResize)
 })
 
+// 页面销毁时移除监听，避免内存泄漏
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
   chart?.dispose()
@@ -110,6 +117,7 @@ onBeforeUnmount(() => {
       <el-button plain @click="load">刷新数据</el-button>
     </div>
 
+    <!-- 顶部四个关键指标 -->
     <div class="stat-grid">
       <div class="stat-card">
         <div class="stat-label">总投递</div>
@@ -134,6 +142,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="dashboard-grid">
+      <!-- 左侧：ECharts 柱状图 -->
       <section class="card chart-card">
         <div class="section-head">
           <h2>状态分布</h2>
@@ -142,6 +151,7 @@ onBeforeUnmount(() => {
         <div ref="chartRef" class="chart"></div>
       </section>
 
+      <!-- 右侧：状态明细和推进率 -->
       <section class="card side-card">
         <div class="section-head">
           <h2>进度概览</h2>

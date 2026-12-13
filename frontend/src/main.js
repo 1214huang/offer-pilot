@@ -1,3 +1,4 @@
+// 前端入口：创建 Vue 应用，注册路由、Element Plus 和全局样式
 import { createApp } from 'vue'
 import ElementPlus from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'

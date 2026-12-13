@@ -5,10 +5,15 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * 全局异常处理。
+ * 把 Controller/Service 抛出的异常统一转换成 Result，避免每个接口都写 try-catch。
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /** 处理 @Valid 参数校验失败，例如用户名为空、密码太短 */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Result<Void> handleValidation(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()
@@ -18,11 +23,13 @@ public class GlobalExceptionHandler {
         return Result.fail(400, message);
     }
 
+    /** 处理业务主动抛出的参数错误，例如“用户名已存在” */
     @ExceptionHandler(IllegalArgumentException.class)
     public Result<Void> handleIllegalArgument(IllegalArgumentException e) {
         return Result.fail(400, e.getMessage());
     }
 
+    /** 兜底异常：记录日志，返回 500，避免把堆栈直接暴露给前端 */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception e) {
         log.error("Unhandled exception", e);

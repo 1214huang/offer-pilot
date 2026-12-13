@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/** JD 匹配接口的请求体：岗位标题 + 原始 JD 文本 */
 @Data
 public class JdMatchRequest {
 

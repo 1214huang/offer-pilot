@@ -1,3 +1,4 @@
+// 登录注册相关接口
 import http from './http'
 
 export const login = (data) => http.post('/auth/login', data)

@@ -1,11 +1,13 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
+// 统一的 axios 实例：baseURL 是 /api，开发时由 Vite 代理到 8080
 const http = axios.create({
   baseURL: '/api',
   timeout: 15000
 })
 
+// 请求拦截器：每次请求自动带上 JWT
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
   if (token) {
@@ -14,6 +16,7 @@ http.interceptors.request.use((config) => {
   return config
 })
 
+// 响应拦截器：统一拆 Result，code 非 0 弹错误；401 就回登录页
 http.interceptors.response.use(
   (response) => {
     const payload = response.data
