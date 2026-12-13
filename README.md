@@ -6,11 +6,13 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
 
 ![OfferPilot 登录页](docs/screenshots/login.png)
 
+![OfferPilot JD 匹配页](docs/screenshots/match.png)
+
 ## 在线 Demo
 
 | 项目 | 地址 |
 |---|---|
-| 前端 | https://1214huang.github.io/offer-pilot/ |
+| 前端 | https://offer-pilot-z8ym.netlify.app |
 | 后端 API | https://offer-pilot-production-b6e971d8.up.railway.app |
 | 演示账号 | `demo` / `demo123456` |
 
@@ -122,28 +124,24 @@ APP_CORS_ALLOWED_ORIGINS=*
 /api/health
 ```
 
-### 前端部署（GitHub Pages）
+### 前端部署（Netlify）
 
-前端通过 `.github/workflows/deploy-frontend.yml` 自动构建并发布到 GitHub Pages。
-
-仓库设置：
+当前演示环境部署在 Netlify：
 
 ```text
-Settings → Pages → Build and deployment → Source: GitHub Actions
+https://offer-pilot-z8ym.netlify.app
 ```
 
-访问地址：
+构建配置：
 
 ```text
-https://1214huang.github.io/offer-pilot/
+Base directory: frontend
+Build command: npm run build
+Publish directory: dist
+VITE_API_BASE: https://offer-pilot-production-b6e971d8.up.railway.app/api
 ```
 
-构建时使用：
-
-```text
-VITE_BASE=/offer-pilot/
-VITE_API_BASE=https://offer-pilot-production-b6e971d8.up.railway.app/api
-```
+仓库也保留了 GitHub Pages 的 Actions 配置作为备选方案。
 
 ## API
 
