@@ -1,0 +1,301 @@
+<script setup>
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { login, register } from '../api/auth'
+
+const router = useRouter()
+const mode = ref('login')
+const loading = ref(false)
+const formRef = ref()
+
+const form = reactive({
+  username: '',
+  password: '',
+  skillsText: ''
+})
+
+const rules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 3, max: 32, message: '用户名长度 3-32 位', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, max: 64, message: '密码长度 6-64 位', trigger: 'blur' }
+  ]
+}
+
+function switchMode(next) {
+  mode.value = next
+  formRef.value?.clearValidate()
+}
+
+function saveLogin(data) {
+  localStorage.setItem('token', data.token)
+  localStorage.setItem('username', data.username)
+  localStorage.setItem('userId', data.userId)
+}
+
+async function submit() {
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  loading.value = true
+  try {
+    const data = mode.value === 'login'
+      ? await login({ username: form.username, password: form.password })
+      : await register({
+          username: form.username,
+          password: form.password,
+          skills: form.skillsText
+            .split(/[,，、]/)
+            .map((item) => item.trim())
+            .filter(Boolean)
+        })
+
+    saveLogin(data)
+    ElMessage.success(mode.value === 'login' ? '登录成功' : '注册成功，已自动登录')
+    router.push('/match')
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="login-page">
+    <section class="brand-panel">
+      <div class="brand-mark">OP</div>
+      <h1>OfferPilot</h1>
+      <p class="brand-sub">把每一次投递，变成有准备的下一步。</p>
+
+      <ul class="feature-list">
+        <li>粘贴 JD，立刻看到技能差距</li>
+        <li>记录投递，面试进度一目了然</li>
+        <li>用数据决定下一步补什么</li>
+      </ul>
+
+      <div class="brand-foot">Java · Spring Boot · Vue3</div>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-card">
+        <h2>{{ mode === 'login' ? '欢迎回来' : '创建账号' }}</h2>
+        <p class="hint">
+          {{ mode === 'login' ? '登录后继续管理你的实习投递。' : '先填一下你的技能，匹配时会更准确。' }}
+        </p>
+
+        <div class="mode-switch">
+          <button :class="{ active: mode === 'login' }" type="button" @click="switchMode('login')">登录</button>
+          <button :class="{ active: mode === 'register' }" type="button" @click="switchMode('register')">注册</button>
+        </div>
+
+        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
+          <el-form-item label="用户名" prop="username">
+            <el-input v-model="form.username" size="large" placeholder="例如 alice" />
+          </el-form-item>
+
+          <el-form-item label="密码" prop="password">
+            <el-input
+              v-model="form.password"
+              type="password"
+              show-password
+              size="large"
+              placeholder="至少 6 位"
+              @keyup.enter="submit"
+            />
+          </el-form-item>
+
+          <el-form-item v-if="mode === 'register'" label="我会的技能">
+            <el-input
+              v-model="form.skillsText"
+              size="large"
+              placeholder="用逗号分隔，例如 Java, Spring Boot, MySQL"
+            />
+          </el-form-item>
+
+          <el-button class="submit" type="primary" size="large" :loading="loading" @click="submit">
+            {{ mode === 'login' ? '登录' : '注册并登录' }}
+          </el-button>
+        </el-form>
+
+        <p class="switch-hint">
+          {{ mode === 'login' ? '还没有账号？' : '已经有账号？' }}
+          <button type="button" @click="switchMode(mode === 'login' ? 'register' : 'login')">
+            {{ mode === 'login' ? '创建一个' : '去登录' }}
+          </button>
+        </p>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+
+.brand-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 64px 56px;
+  color: #fff;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-panel::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -160px;
+  bottom: -160px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.22);
+}
+
+.brand-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #2563eb;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.brand-panel h1 {
+  margin: 26px 0 0;
+  font-size: 46px;
+  letter-spacing: -0.045em;
+}
+
+.brand-sub {
+  margin: 12px 0 0;
+  max-width: 380px;
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.feature-list {
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.feature-list li::before {
+  content: "✓";
+  color: #60a5fa;
+  margin-right: 10px;
+}
+
+.brand-foot {
+  position: absolute;
+  left: 56px;
+  bottom: 40px;
+  color: #64748b;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form-panel {
+  display: grid;
+  place-items: center;
+  padding: 36px;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.form-card h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.hint {
+  margin: 8px 0 22px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 4px;
+  margin-bottom: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.mode-switch button {
+  border: 0;
+  background: transparent;
+  padding: 7px 20px;
+  border-radius: 7px;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.mode-switch button.active {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.switch-hint {
+  margin: 18px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.switch-hint button {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  cursor: pointer;
+  padding: 0;
+}
+
+@media (max-width: 860px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    padding: 42px 28px;
+  }
+
+  .brand-panel h1 {
+    font-size: 34px;
+  }
+
+  .brand-foot {
+    display: none;
+  }
+
+  .form-panel {
+    padding: 28px 20px 48px;
+  }
+}
+</style>

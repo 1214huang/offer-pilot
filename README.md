@@ -1,0 +1,164 @@
+# OfferPilot
+
+> 实习投递与技能匹配助手
+
+OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分析技能差距；记录投递进度，查看面试转化。它不是招聘网站，也不自动投简历，而是帮你把“找工作”这件事变得可量化、可复盘。
+
+![OfferPilot 登录页](docs/screenshots/login.png)
+
+## 功能
+
+- 注册 / 登录，JWT 鉴权
+- 粘贴 JD，自动提取技能关键词
+- 与个人技能库对比，输出匹配分、已掌握、待补齐
+- 记录公司、岗位、投递日期、状态和备注
+- 看板统计投递数、笔试数、面试数、Offer 数和推进率
+
+## 技术栈
+
+| 层 | 技术 |
+|---|---|
+| 后端 | Java 21、Spring Boot 4.2、MyBatis-Plus 3.5 |
+| 数据库 | H2 文件库（后续可切 MySQL） |
+| 鉴权 | JWT + BCrypt |
+| 前端 | Vue 3、Vite、Vue Router、Element Plus、ECharts |
+| 构建 | Maven Wrapper、npm |
+
+## 架构
+
+```mermaid
+flowchart LR
+    U[Vue3 前端] -->|HTTP / JSON| C[Controller]
+    C --> S[Service]
+    S --> M[Mapper]
+    M --> DB[(H2 / MySQL)]
+    S --> SM[SkillMatcher]
+    C --> J[JWT 拦截器]
+```
+
+请求路径：
+
+```text
+前端 → Controller → Service → Mapper → 数据库
+```
+
+## 快速开始
+
+### 环境要求
+
+- JDK 21
+- Node.js 18+
+- 不需要单独安装 Maven，项目自带 `mvnw`
+
+### 1. 启动后端
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+后端默认地址：
+
+```text
+http://localhost:8080
+```
+
+健康检查：
+
+```text
+GET http://localhost:8080/api/health
+```
+
+### 2. 启动前端
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+打开：
+
+```text
+http://localhost:5173
+```
+
+首次使用请注册账号，技能用逗号分隔，例如：
+
+```text
+Java, Spring Boot, MySQL
+```
+
+## API
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|---|---|---|---|
+| POST | `/api/auth/register` | 注册 | 否 |
+| POST | `/api/auth/login` | 登录，返回 JWT | 否 |
+| GET | `/api/auth/me` | 当前用户信息 | 是 |
+| POST | `/api/jd/match` | JD 技能匹配 | 是 |
+| GET | `/api/jd/history` | 匹配历史 | 是 |
+| POST | `/api/apply` | 新增投递 | 是 |
+| GET | `/api/apply/list` | 投递列表，可传 `status` | 是 |
+| PUT | `/api/apply/{id}` | 修改投递 | 是 |
+| DELETE | `/api/apply/{id}` | 删除投递 | 是 |
+| GET | `/api/stat/summary` | 投递统计 | 是 |
+
+鉴权方式：
+
+```text
+Authorization: Bearer <token>
+```
+
+## 数据库
+
+| 表 | 作用 |
+|---|---|
+| `app_user` | 用户、密码哈希、技能库 |
+| `jd_record` | 每次 JD 匹配的结果 |
+| `apply_record` | 投递记录与状态 |
+
+H2 控制台：
+
+```text
+http://localhost:8080/h2-console
+JDBC URL: jdbc:h2:file:./data/intern-assistant
+User: sa
+Password: 留空
+```
+
+## 项目结构
+
+```text
+intern-assistant/
+├── src/main/java/com/example/assistant/
+│   ├── controller/      # HTTP 接口
+│   ├── service/         # 业务逻辑
+│   ├── mapper/          # MyBatis-Plus Mapper
+│   ├── entity/          # 数据库实体
+│   ├── dto/             # 请求 / 响应对象
+│   ├── security/        # JWT 与登录拦截
+│   └── common/          # 统一返回、全局异常
+├── src/main/resources/
+│   ├── application.yml
+│   ├── schema.sql
+│   └── skills.txt       # 技能词典
+├── frontend/            # Vue3 前端
+├── pom.xml
+└── README.md
+```
+
+## 设计要点
+
+- **用户隔离**：所有业务接口从 JWT 中取 `userId`，只能读写自己的数据。
+- **技能匹配**：`skills.txt` 维护技能别名，用边界正则匹配，避免把 `JavaScript` 误判成 `Java`。
+- **统一返回**：`Result<T>` 统一 `code / message / data`，前端只需处理一种结构。
+- **密码安全**：BCrypt 哈希，不存明文密码。
+- **可迁移**：当前 H2 文件库，换 MySQL 只需要改 `application.yml` 和建表 SQL。
+
+## 后续计划
+
+- 切换 MySQL + Redis 缓存
+- Docker Compose 一键启动
+- 部署公网 Demo
+- 补充页面截图 / GIF
+- 增加投递转化分析和技能学习建议

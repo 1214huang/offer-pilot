@@ -1,0 +1,51 @@
+Java,java,jdk
+Spring Boot,spring boot,springboot
+Spring Cloud,spring cloud,springcloud
+MyBatis,mybatis,mybatis-plus
+MySQL,mysql
+Redis,redis
+Kafka,kafka
+RabbitMQ,rabbitmq
+Docker,docker
+Kubernetes,kubernetes,k8s
+Linux,linux
+Git,git
+Maven,maven
+Gradle,gradle
+JVM,jvm,java虚拟机
+JUC,juc,java并发
+Python,python
+Go,golang
+C++,c++
+C#,c#
+JavaScript,javascript,js
+TypeScript,typescript,ts
+Vue,vue,vue.js,vue3
+React,react,react.js
+Node.js,node.js,nodejs,node
+HTML,html
+CSS,css
+REST,rest,restful
+HTTP,http,https
+TCP,tcp,tcp/ip
+数据结构,数据结构
+算法,算法,leetcode
+操作系统,操作系统
+计算机网络,计算机网络
+设计模式,设计模式,design pattern
+微服务,微服务,microservice,microservices
+分布式,分布式,distributed
+消息队列,消息队列,mq,message queue
+缓存,缓存,cache
+索引,索引,index
+SQL,sql
+NoSQL,nosql
+MongoDB,mongodb,mongo
+Elasticsearch,elasticsearch,es
+Nginx,nginx
+Tomcat,tomcat
+Jenkins,jenkins
+CI/CD,ci/cd,cicd,持续集成
+单元测试,单元测试,unit test,junit
+性能优化,性能优化,performance
+高并发,高并发,concurrency
