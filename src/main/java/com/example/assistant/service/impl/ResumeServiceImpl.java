@@ -55,12 +55,24 @@ public class ResumeServiceImpl implements ResumeService {
     public ResumeOptimizeResponse optimize(ResumeOptimizeRequest request) {
         String resume = request.getResumeText().trim();
         String jobDescription = request.getJobDescription() == null ? "" : request.getJobDescription().trim();
+        String jobRequirements = request.getJobRequirements() == null ? "" : request.getJobRequirements().trim();
         String targetTitle = request.getTargetTitle() == null ? "" : request.getTargetTitle().trim();
 
+        // 岗位描述和招聘要求一起作为匹配依据；招聘要求优先用来拆硬性项/加分项
+        String requirementText = (jobDescription + "\n" + jobRequirements).trim();
+        String priorityText = jobRequirements.isBlank() ? jobDescription : jobRequirements;
+
         Set<String> resumeSkills = skillMatcher.match(resume);
-        Set<String> jobSkills = skillMatcher.match(jobDescription);
+        Set<String> jobSkills = skillMatcher.match(requirementText);
+        List<String> coreSkills = extractPrioritySkills(priorityText, true);
+        List<String> bonusSkills = extractPrioritySkills(priorityText, false);
+        if (coreSkills.isEmpty()) {
+            coreSkills = new ArrayList<>(jobSkills);
+        }
+
         List<String> matched = jobSkills.stream().filter(resumeSkills::contains).toList();
         List<String> missing = jobSkills.stream().filter(skill -> !resumeSkills.contains(skill)).toList();
+        long coreMatched = coreSkills.stream().filter(resumeSkills::contains).count();
 
         int charCount = countChars(resume);
         int metricCount = countMetrics(resume);
@@ -68,9 +80,14 @@ public class ResumeServiceImpl implements ResumeService {
         boolean hasContact = CONTACT_PATTERN.matcher(resume).find();
         List<String> sections = detectSections(resume);
 
-        double coverage = jobSkills.isEmpty()
+        double allCoverage = jobSkills.isEmpty()
                 ? Math.min(1.0, resumeSkills.size() / 5.0)
                 : matched.size() * 1.0 / jobSkills.size();
+        double coreCoverage = coreSkills.isEmpty()
+                ? allCoverage
+                : coreMatched * 1.0 / coreSkills.size();
+        // 硬性要求占 70%，整体关键词占 30%，避免加分项堆出来的“虚高分”
+        double coverage = coreSkills.isEmpty() ? allCoverage : coreCoverage * 0.7 + allCoverage * 0.3;
 
         int keywordScore = (int) Math.round(coverage * 30);
         int metricScore = Math.min(20, metricCount * 7);
@@ -88,11 +105,13 @@ public class ResumeServiceImpl implements ResumeService {
                 hasContact ? "已包含邮箱、电话或作品链接" : "补一个邮箱、电话和 GitHub/作品链接"
         ));
         checks.add(new ResumeCheck(
-                "岗位关键词",
+                "招聘要求覆盖",
                 coverage >= 0.6,
                 jobSkills.isEmpty()
-                        ? "未填岗位描述，按简历技能数量估算"
-                        : "命中 " + matched.size() + " / " + jobSkills.size() + " 个岗位关键词"
+                        ? "未填招聘要求，按简历技能数量估算"
+                        : coreSkills.isEmpty()
+                        ? "命中 " + matched.size() + " / " + jobSkills.size() + " 个关键词"
+                        : "硬性要求命中 " + coreMatched + " / " + coreSkills.size() + " 个"
         ));
         checks.add(new ResumeCheck(
                 "量化成果",
@@ -116,7 +135,8 @@ public class ResumeServiceImpl implements ResumeService {
         ));
 
         List<String> suggestions = buildSuggestions(
-                jobSkills, missing, metricCount, sections, actionLines, hasContact, charCount, score, targetTitle
+                jobSkills, coreSkills, bonusSkills, resumeSkills, missing,
+                metricCount, sections, actionLines, hasContact, charCount, score
         );
 
         return new ResumeOptimizeResponse(
@@ -126,28 +146,65 @@ public class ResumeServiceImpl implements ResumeService {
                 new ArrayList<>(jobSkills),
                 matched,
                 missing,
+                coreSkills,
+                bonusSkills,
                 checks,
                 suggestions,
-                buildSummary(targetTitle, matched, resumeSkills, missing)
+                buildSummary(targetTitle, matched, coreSkills, resumeSkills, missing)
         );
     }
 
+    /** 从招聘要求里拆出硬性技能或加分技能 */
+    private List<String> extractPrioritySkills(String text, boolean core) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        Set<String> skills = new LinkedHashSet<>();
+        for (String line : text.split("\\R")) {
+            String value = line.trim();
+            if (value.isEmpty()) {
+                continue;
+            }
+            boolean bonusLine = value.contains("加分") || value.contains("优先") || value.contains("可选");
+            boolean coreLine = value.contains("必须") || value.contains("要求") || value.contains("熟悉")
+                    || value.contains("掌握") || value.contains("精通") || value.contains("具备")
+                    || value.contains("了解");
+            if (core && !bonusLine && coreLine) {
+                skills.addAll(skillMatcher.match(value));
+            } else if (!core && bonusLine) {
+                skills.addAll(skillMatcher.match(value));
+            }
+        }
+        return new ArrayList<>(skills);
+    }
+
     private List<String> buildSuggestions(Set<String> jobSkills,
+                                          List<String> coreSkills,
+                                          List<String> bonusSkills,
+                                          Set<String> resumeSkills,
                                           List<String> missing,
                                           int metricCount,
                                           List<String> sections,
                                           int actionLines,
                                           boolean hasContact,
                                           int charCount,
-                                          int score,
-                                          String targetTitle) {
+                                          int score) {
         List<String> suggestions = new ArrayList<>();
+        List<String> coreMissing = coreSkills.stream().filter(skill -> !resumeSkills.contains(skill)).toList();
+        List<String> bonusMissing = bonusSkills.stream().filter(skill -> !resumeSkills.contains(skill)).toList();
 
         if (jobSkills.isEmpty()) {
-            suggestions.add("粘贴目标岗位描述，才能做关键词覆盖和缺失技能分析。");
+            suggestions.add("把招聘要求粘进来，才能按硬性项和加分项拆解匹配度。");
         }
-        if (!missing.isEmpty()) {
-            suggestions.add("岗位要求里出现了「" + joinLimit(missing, 6) + "」，简历里没有体现。做过就补进项目，没做过别硬写。");
+        if (!coreMissing.isEmpty()) {
+            suggestions.add("招聘要求里的硬性项「" + joinLimit(coreMissing, 5) + "」简历还没体现，这是最优先补的；没做过就先做一个小项目，不要直接写“熟练”。");
+        } else if (coreSkills.size() > 0) {
+            suggestions.add("硬性要求已经覆盖到了，接下来把项目里对应的经历写具体：做了什么、怎么做、结果多少。");
+        } else if (!missing.isEmpty()) {
+            suggestions.add("招聘要求里出现了「" + joinLimit(missing, 6) + "」，简历里没有体现。做过就补进项目，没做过别硬写。");
+        }
+        if (!bonusMissing.isEmpty()) {
+            suggestions.add("加分项「" + joinLimit(bonusMissing, 4) + "」可以先放一放；如果做过，补一句具体结果就够，不用为了凑关键词硬写。");
         }
         if (metricCount < 3) {
             suggestions.add("项目经历至少补 3 处数字：数据量、性能提升、耗时下降、用户数或并发量。");
@@ -166,11 +223,11 @@ public class ResumeServiceImpl implements ResumeService {
         } else if (charCount < 350) {
             suggestions.add("内容偏短，每个项目补「背景 + 你的动作 + 结果」三件事。");
         }
-        if (jobSkills.isEmpty()) {
-            suggestions.add("目标岗位可以先写「" + (targetTitle.isBlank() ? "后端开发实习生" : targetTitle) + "」，再补岗位描述。");
+        if (!missing.isEmpty()) {
+            suggestions.add("只写真实做过的：没做过的技能先补项目，不要把“了解”写成“精通”。");
         }
         if (suggestions.isEmpty()) {
-            suggestions.add("整体结构完整，接下来只按岗位微调关键词，不要再堆形容词。");
+            suggestions.add("整体结构完整，接下来只按招聘要求微调关键词，不要再堆形容词。");
         } else if (score >= 80) {
             suggestions.add("底子已经不错，优先补最相关的 1-2 个关键词和数字结果。");
         }
@@ -179,10 +236,12 @@ public class ResumeServiceImpl implements ResumeService {
 
     private String buildSummary(String targetTitle,
                                 List<String> matched,
+                                List<String> coreSkills,
                                 Set<String> resumeSkills,
                                 List<String> missing) {
         String direction = targetTitle.isBlank() ? "目标岗位" : targetTitle;
-        List<String> strengths = matched.isEmpty() ? new ArrayList<>(resumeSkills) : matched;
+        List<String> matchedCore = coreSkills.stream().filter(matched::contains).toList();
+        List<String> strengths = !matchedCore.isEmpty() ? matchedCore : !matched.isEmpty() ? matched : new ArrayList<>(resumeSkills);
         String strengthText = joinLimit(strengths, 4);
         if (strengthText.isBlank()) {
             strengthText = "相关项目实践";
@@ -190,13 +249,14 @@ public class ResumeServiceImpl implements ResumeService {
 
         StringBuilder summary = new StringBuilder()
                 .append(direction)
-                .append("方向候选人，熟悉 ")
+                .append("方向候选人，简历中体现了 ")
                 .append(strengthText)
-                .append("，有相关项目实践，能承担基础开发、调试和文档工作。");
+                .append("相关经历，能承担基础开发、调试和文档工作。");
 
         String missingText = joinLimit(missing, 2);
         if (!missingText.isBlank()) {
-            summary.append(" 正在补齐 ").append(missingText).append("，希望在实际业务中继续提升。");
+            summary.append(" 招聘要求里的 ").append(missingText)
+                    .append("还没有在简历里体现，建议先补项目再写，不要直接写成熟练掌握。");
         }
         return summary.toString();
     }

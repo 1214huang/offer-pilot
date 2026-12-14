@@ -9,7 +9,8 @@ const result = ref(null)
 const form = reactive({
   targetTitle: '',
   resumeText: '',
-  jobDescription: ''
+  jobDescription: '',
+  jobRequirements: ''
 })
 
 // 演示数据：有结构、有数字，诊断结果更容易看懂
@@ -24,8 +25,10 @@ const sampleResume = `张三
 实习：某公司 后端开发实习生
 - 参与订单服务重构，拆分 3 个核心接口，减少重复代码 40%。`
 
-const sampleJd = `Java 后端开发实习生
-要求熟悉 Java、Spring Boot、MySQL、Redis，了解 Kafka、Docker、微服务，有高并发经验。`
+const sampleJd = `负责后端服务开发，参与订单和商品模块，团队使用 Spring Boot + MySQL。`
+
+const sampleRequirements = `硬性要求：熟悉 Java、Spring Boot、MySQL、Redis；了解 Kafka、Docker、微服务；有高并发经验。
+加分项：有线上项目部署经验，写过接口文档。`
 
 // 根据分数换颜色：80 以上绿，60 以上橙，否则红
 function scoreColor(score) {
@@ -34,11 +37,12 @@ function scoreColor(score) {
   return '#dc2626'
 }
 
-// 点“填入示例”时把简历和岗位描述放进表单
+// 点“填入示例”时把简历、岗位描述和招聘要求放进表单
 function fillSample() {
   form.targetTitle = 'Java 后端开发实习生'
   form.resumeText = sampleResume
   form.jobDescription = sampleJd
+  form.jobRequirements = sampleRequirements
 }
 
 // 诊断：校验必填项 → 调后端 → 展示结果
@@ -53,7 +57,8 @@ async function optimize() {
     result.value = await optimizeResume({
       resumeText: form.resumeText.trim(),
       targetTitle: form.targetTitle.trim(),
-      jobDescription: form.jobDescription.trim()
+      jobDescription: form.jobDescription.trim(),
+      jobRequirements: form.jobRequirements.trim()
     })
     ElMessage.success('诊断完成')
   } finally {
@@ -95,10 +100,10 @@ async function copySuggestions() {
     </div>
 
     <div class="resume-layout">
-      <!-- 左侧：简历 + 目标岗位 -->
+      <!-- 左侧：简历 + 招聘要求 -->
       <section class="card input-card">
         <div class="section-head">
-          <h2>简历内容</h2>
+          <h2>简历与招聘要求</h2>
           <span>只用于本次诊断，不会上传</span>
         </div>
 
@@ -111,11 +116,21 @@ async function copySuggestions() {
             />
           </el-form-item>
 
+          <el-form-item label="招聘要求（建议填写）">
+            <el-input
+              v-model="form.jobRequirements"
+              type="textarea"
+              :rows="5"
+              resize="none"
+              placeholder="把岗位的硬性要求、加分项粘进来，诊断会按它拆解"
+            />
+          </el-form-item>
+
           <el-form-item label="简历正文">
             <el-input
               v-model="form.resumeText"
               type="textarea"
-              :rows="13"
+              :rows="11"
               resize="none"
               placeholder="把简历正文整段粘贴到这里：教育、技能、项目、实习经历..."
             />
@@ -125,15 +140,15 @@ async function copySuggestions() {
             <el-input
               v-model="form.jobDescription"
               type="textarea"
-              :rows="6"
+              :rows="3"
               resize="none"
-              placeholder="把目标岗位的招聘要求粘进来，诊断会更准"
+              placeholder="公司、团队或业务背景，可选"
             />
           </el-form-item>
         </el-form>
 
         <div class="form-foot">
-          <span class="muted small">基于技能词典和结构规则诊断，不会编造经历。</span>
+          <span class="muted small">只按你真实写过的内容诊断，不替你编经历。</span>
           <el-button type="primary" size="large" :loading="loading" @click="optimize">
             开始诊断
           </el-button>
@@ -150,7 +165,7 @@ async function copySuggestions() {
         <div v-if="!result" class="empty-state">
           <div class="empty-score">?</div>
           <strong>还没有诊断结果</strong>
-          <p>把简历粘进来，右侧会给出分数、缺失关键词和修改建议。</p>
+          <p>把简历和招聘要求填进来，右侧会按硬性项和加分项拆解。</p>
         </div>
 
         <template v-else>
@@ -164,9 +179,9 @@ async function copySuggestions() {
             <div class="score-copy">
               <span class="eyebrow">Resume check</span>
               <strong v-if="result.jobSkills.length">
-                {{ result.matchedSkills.length }} / {{ result.jobSkills.length }} 个岗位关键词命中
+                {{ result.matchedSkills.length }} / {{ result.jobSkills.length }} 个招聘要求关键词命中
               </strong>
-              <strong v-else>未填岗位描述</strong>
+              <strong v-else>未填招聘要求</strong>
               <p>{{ result.checks.filter((item) => item.passed).length }} / {{ result.checks.length }} 项检查通过</p>
             </div>
           </div>
@@ -186,16 +201,33 @@ async function copySuggestions() {
             </div>
           </div>
 
+          <div v-if="result.coreSkills?.length || result.bonusSkills?.length" class="requirement-box">
+            <div v-if="result.coreSkills?.length" class="req-row">
+              <span class="req-label">硬性要求</span>
+              <div class="tag-row">
+                <el-tag v-for="skill in result.coreSkills" :key="skill" effect="plain">{{ skill }}</el-tag>
+              </div>
+            </div>
+            <div v-if="result.bonusSkills?.length" class="req-row">
+              <span class="req-label">加分项</span>
+              <div class="tag-row">
+                <el-tag v-for="skill in result.bonusSkills" :key="skill" type="info" effect="plain">
+                  {{ skill }}
+                </el-tag>
+              </div>
+            </div>
+          </div>
+
           <div v-if="result.jobSkills.length" class="tag-section">
-            <div class="tag-title">岗位要求里还缺</div>
+            <div class="tag-title">招聘要求里还缺</div>
             <div v-if="result.missingSkills.length" class="tag-row">
               <el-tag v-for="skill in result.missingSkills" :key="skill" type="warning" effect="light">
                 {{ skill }}
               </el-tag>
             </div>
-            <p v-else class="muted small">岗位关键词覆盖不错，没有明显缺口。</p>
+            <p v-else class="muted small">招聘要求关键词覆盖不错，没有明显缺口。</p>
           </div>
-          <p v-else class="muted small no-jd-tip">填上岗位描述后，才会显示缺失关键词。</p>
+          <p v-else class="muted small no-jd-tip">填上招聘要求后，才会显示缺失关键词。</p>
 
           <div class="summary-box">
             <div class="summary-head">
@@ -203,6 +235,7 @@ async function copySuggestions() {
               <el-button link type="primary" @click="copySuggestions">复制全部</el-button>
             </div>
             <p>{{ result.optimizedSummary }}</p>
+            <p class="honesty-note">只写简历里真实做过的；没做过的先补项目，不要把“了解”写成“精通”。</p>
           </div>
 
           <div class="suggestion-section">
@@ -429,6 +462,41 @@ async function copySuggestions() {
   margin-top: 18px;
 }
 
+.requirement-box {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  display: grid;
+  gap: 10px;
+}
+
+.req-row {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  align-items: start;
+  gap: 10px;
+}
+
+.req-label {
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.req-row .tag-row :deep(.el-tag) {
+  border: 1px solid var(--line);
+  background: #fafafa;
+  color: #3f3f46;
+}
+
+.req-row .tag-row :deep(.el-tag--info) {
+  background: #f4f4f5;
+  color: #71717a;
+}
+
 .no-jd-tip {
   margin-top: 16px;
   padding: 10px 12px;
@@ -481,6 +549,12 @@ async function copySuggestions() {
   color: #52525b;
   font-size: 12.5px;
   line-height: 1.7;
+}
+
+.honesty-note {
+  color: #a1a1aa !important;
+  font-size: 11.5px !important;
+  line-height: 1.6 !important;
 }
 
 .suggestion-section {
@@ -542,6 +616,11 @@ async function copySuggestions() {
   .score-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .req-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }
 </style>

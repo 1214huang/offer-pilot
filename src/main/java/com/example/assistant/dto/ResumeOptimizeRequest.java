@@ -17,4 +17,7 @@ public class ResumeOptimizeRequest {
 
     @Size(max = 20000, message = "岗位描述不能超过 20000 字")
     private String jobDescription;
+
+    @Size(max = 20000, message = "招聘要求不能超过 20000 字")
+    private String jobRequirements;
 }

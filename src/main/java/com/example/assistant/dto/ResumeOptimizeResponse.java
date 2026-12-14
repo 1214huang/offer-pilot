@@ -10,6 +10,8 @@ public record ResumeOptimizeResponse(
         List<String> jobSkills,
         List<String> matchedSkills,
         List<String> missingSkills,
+        List<String> coreSkills,
+        List<String> bonusSkills,
         List<ResumeCheck> checks,
         List<String> suggestions,
         String optimizedSummary
