@@ -1,6 +1,8 @@
 package com.example.assistant.dto;
 
-/** 投递看板统计结果：各状态数量和推进率 */
+import java.util.List;
+
+/** 投递看板统计：各状态数量、推进率、本周节奏和近 8 周趋势 */
 public record ApplyStats(
         long total,
         long submitted,
@@ -8,6 +10,9 @@ public record ApplyStats(
         long interview,
         long offer,
         long rejected,
-        int progressRate
+        int progressRate,
+        long thisWeek,
+        int weeklyGoal,
+        List<TrendPoint> trend
 ) {
 }

@@ -4,13 +4,19 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.assistant.dto.ApplyItem;
 import com.example.assistant.dto.ApplyRequest;
 import com.example.assistant.dto.ApplyStats;
+import com.example.assistant.dto.TrendPoint;
 import com.example.assistant.entity.ApplyRecord;
 import com.example.assistant.mapper.ApplyRecordMapper;
 import com.example.assistant.service.ApplyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,6 +26,11 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ApplyServiceImpl implements ApplyService {
+
+    /** 默认每周投递目标：5 次，先作为固定的节奏参考 */
+    private static final int WEEKLY_GOAL = 5;
+    private static final int TREND_WEEKS = 8;
+    private static final DateTimeFormatter TREND_LABEL = DateTimeFormatter.ofPattern("MM/dd");
 
     private final ApplyRecordMapper applyRecordMapper;
 
@@ -96,7 +107,35 @@ public class ApplyServiceImpl implements ApplyService {
         int progressRate = total == 0
                 ? 0
                 : (int) Math.round((written + interview + offer) * 100.0 / total);
-        return new ApplyStats(total, submitted, written, interview, offer, rejected, progressRate);
+
+        // 本周按周一到周日统计
+        LocalDate today = LocalDate.now();
+        LocalDate weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate weekEnd = weekStart.plusDays(6);
+        long thisWeek = records.stream()
+                .filter(record -> inRange(record.getAppliedAt(), weekStart, weekEnd))
+                .count();
+
+        // 近 8 周趋势：每周围绕周一到周日归桶，前端按周标签画折线
+        List<TrendPoint> trend = new ArrayList<>();
+        for (int i = TREND_WEEKS - 1; i >= 0; i--) {
+            LocalDate start = weekStart.minusWeeks(i);
+            LocalDate end = start.plusDays(6);
+            long count = records.stream()
+                    .filter(record -> inRange(record.getAppliedAt(), start, end))
+                    .count();
+            trend.add(new TrendPoint(start.format(TREND_LABEL), count));
+        }
+
+        return new ApplyStats(
+                total, submitted, written, interview, offer, rejected,
+                progressRate, thisWeek, WEEKLY_GOAL, trend
+        );
+    }
+
+    /** 判断投递日期是否落在某个周区间内 */
+    private boolean inRange(LocalDate date, LocalDate start, LocalDate end) {
+        return date != null && !date.isBefore(start) && !date.isAfter(end);
     }
 
     /** 查询记录并校验归属，防止 A 用户改 B 用户的数据 */

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 数据看板接口。
- * 目前只提供投递统计，前端 Dashboard 页面调用它画图。
+ * 提供投递统计、本周节奏和近 8 周趋势，前端 Dashboard 页面调用它画图。
  */
 @RestController
 @RequestMapping("/api/stat")
@@ -20,7 +20,7 @@ public class StatController {
 
     private final ApplyService applyService;
 
-    /** 返回总投递、各状态数量、推进率 */
+    /** 返回总投递、各状态数量、推进率、本周目标进度和 8 周趋势 */
     @GetMapping("/summary")
     public Result<ApplyStats> summary(@RequestAttribute("userId") Long userId) {
         return Result.ok(applyService.stats(userId));
