@@ -105,7 +105,7 @@ async function playSuccess(username) {
   // 等曲线基本画完，再让成功页从底部升起
   await new Promise((resolve) => setTimeout(resolve, 900))
   successVisible.value = true
-  await new Promise((resolve) => setTimeout(resolve, 1400))
+  await new Promise((resolve) => setTimeout(resolve, 2000))
 }
 
 // 提交：先做表单校验，再根据当前模式调登录或注册
