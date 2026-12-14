@@ -1,7 +1,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getJdHistory, matchJd } from '../api/jd'
+
+const router = useRouter()
 
 // 示例 JD，方便第一次直接点按钮体验
 const sampleJd = `负责后端服务开发，要求熟悉 Java、Spring Boot、MySQL、Redis，了解 Kafka、Docker、微服务，有高并发经验；前端了解 JavaScript 即可。`
@@ -17,6 +20,18 @@ const loading = ref(false)
 const historyLoading = ref(false)
 const result = ref(null)
 const history = ref([])
+
+// 把当前匹配记录带到投递页，岗位先自动填好
+function goApply() {
+  if (!result.value) return
+  router.push({
+    path: '/apply',
+    query: {
+      jdId: String(result.value.recordId),
+      position: form.title.trim()
+    }
+  })
+}
 
 // 点“填入示例 JD”时把示例文本放进输入框
 function fillSample() {
@@ -150,6 +165,10 @@ onMounted(loadHistory)
                 {{ result.score >= 80 ? '匹配度很高，可以直接投。' : result.score >= 60 ? '基础不错，补几个短板再投。' : '差距有点大，先按缺失技能补一周。' }}
               </p>
             </div>
+          </div>
+
+          <div class="result-actions">
+            <el-button type="primary" plain @click="goApply">用这个 JD 去投递</el-button>
           </div>
 
           <div class="mini-stats">
@@ -345,6 +364,13 @@ onMounted(loadHistory)
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   padding: 18px 0;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--line);
 }
 
 .mini-stats div {

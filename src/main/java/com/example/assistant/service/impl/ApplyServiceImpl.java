@@ -40,12 +40,17 @@ public class ApplyServiceImpl implements ApplyService {
         return toItem(record);
     }
 
-    /** 查询列表：按用户过滤，status 有值时再按状态过滤 */
+    /** 查询列表：按用户、状态、关键词过滤，最新的排在前面 */
     @Override
-    public List<ApplyItem> list(Long userId, Integer status) {
+    public List<ApplyItem> list(Long userId, Integer status, String keyword) {
+        String trimmedKeyword = keyword == null ? "" : keyword.trim();
         LambdaQueryWrapper<ApplyRecord> query = new LambdaQueryWrapper<ApplyRecord>()
                 .eq(ApplyRecord::getUserId, userId)
                 .eq(status != null, ApplyRecord::getStatus, status)
+                .and(!trimmedKeyword.isEmpty(), wrapper -> wrapper
+                        .like(ApplyRecord::getCompany, trimmedKeyword)
+                        .or().like(ApplyRecord::getPosition, trimmedKeyword)
+                        .or().like(ApplyRecord::getNote, trimmedKeyword))
                 .orderByDesc(ApplyRecord::getAppliedAt)
                 .orderByDesc(ApplyRecord::getId);
         return applyRecordMapper.selectList(query).stream()

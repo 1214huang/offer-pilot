@@ -4,12 +4,14 @@ import com.example.assistant.common.Result;
 import com.example.assistant.dto.AuthResponse;
 import com.example.assistant.dto.LoginRequest;
 import com.example.assistant.dto.RegisterRequest;
+import com.example.assistant.dto.UpdateSkillsRequest;
 import com.example.assistant.dto.UserProfile;
 import com.example.assistant.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,5 +44,12 @@ public class AuthController {
     @GetMapping("/me")
     public Result<UserProfile> me(@RequestAttribute("userId") Long userId) {
         return Result.ok(userService.getProfile(userId));
+    }
+
+    /** 更新当前用户技能，后续 JD 匹配会使用新技能 */
+    @PutMapping("/skills")
+    public Result<UserProfile> updateSkills(@RequestAttribute("userId") Long userId,
+                                            @Valid @RequestBody UpdateSkillsRequest request) {
+        return Result.ok(userService.updateSkills(userId, request));
     }
 }

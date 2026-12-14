@@ -19,9 +19,12 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
 ## 功能
 
 - 注册 / 登录，JWT 鉴权
+- 技能库可随时修改，JD 匹配始终使用最新技能
 - 粘贴 JD，自动提取技能关键词
 - 与个人技能库对比，输出匹配分、已掌握、待补齐
+- 匹配结果可一键带入投递，保留 JD 关联
 - 记录公司、岗位、投递日期、状态和备注
+- 投递记录支持关键词 / 状态筛选和整条编辑
 - 看板统计投递数、笔试数、面试数、Offer 数和推进率
 
 ## 技术栈
@@ -150,10 +153,11 @@ VITE_API_BASE: https://offer-pilot-production-b6e971d8.up.railway.app/api
 | POST | `/api/auth/register` | 注册 | 否 |
 | POST | `/api/auth/login` | 登录，返回 JWT | 否 |
 | GET | `/api/auth/me` | 当前用户信息 | 是 |
+| PUT | `/api/auth/skills` | 更新当前用户技能 | 是 |
 | POST | `/api/jd/match` | JD 技能匹配 | 是 |
 | GET | `/api/jd/history` | 匹配历史 | 是 |
 | POST | `/api/apply` | 新增投递 | 是 |
-| GET | `/api/apply/list` | 投递列表，可传 `status` | 是 |
+| GET | `/api/apply/list` | 投递列表，可传 `status` / `keyword` | 是 |
 | PUT | `/api/apply/{id}` | 修改投递 | 是 |
 | DELETE | `/api/apply/{id}` | 删除投递 | 是 |
 | GET | `/api/stat/summary` | 投递统计 | 是 |

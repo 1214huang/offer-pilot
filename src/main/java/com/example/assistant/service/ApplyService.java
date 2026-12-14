@@ -14,8 +14,8 @@ public interface ApplyService {
     /** 新增一条投递记录 */
     ApplyItem create(Long userId, ApplyRequest request);
 
-    /** 查询投递列表，status 为空时查全部 */
-    List<ApplyItem> list(Long userId, Integer status);
+    /** 查询投递列表，status 为空时查全部，keyword 可搜公司/岗位/备注 */
+    List<ApplyItem> list(Long userId, Integer status, String keyword);
 
     /** 修改投递记录，只能改自己的 */
     ApplyItem update(Long userId, Long id, ApplyRequest request);

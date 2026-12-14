@@ -35,6 +35,14 @@ function switchMode(next) {
   formRef.value?.clearValidate()
 }
 
+// 演示账号一键填入，方便面试官直接体验
+function fillDemo() {
+  mode.value = 'login'
+  form.username = 'demo'
+  form.password = 'demo123456'
+  formRef.value?.clearValidate()
+}
+
 // 登录成功后把 token 和用户信息存本地，后续请求会自动带上
 function saveLogin(data) {
   localStorage.setItem('token', data.token)
@@ -127,6 +135,11 @@ async function submit() {
             {{ mode === 'login' ? '登录' : '注册并登录' }}
           </el-button>
         </el-form>
+
+        <div v-if="mode === 'login'" class="demo-tip">
+          <span>体验账号：demo / demo123456</span>
+          <button type="button" @click="fillDemo">一键填入</button>
+        </div>
 
         <p class="switch-hint">
           {{ mode === 'login' ? '还没有账号？' : '已经有账号？' }}
@@ -275,6 +288,29 @@ async function submit() {
   margin: 18px 0 0;
   color: #64748b;
   font-size: 13px;
+}
+
+.demo-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.demo-tip button {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
 }
 
 .switch-hint button {

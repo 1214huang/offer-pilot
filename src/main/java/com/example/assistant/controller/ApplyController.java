@@ -37,11 +37,12 @@ public class ApplyController {
         return Result.ok(applyService.create(userId, request));
     }
 
-    /** 查询列表，status 可选：0 投递 / 1 笔试 / 2 面试 / 3 Offer / 4 拒绝 */
+    /** 查询列表，status 可选，keyword 可搜公司/岗位/备注 */
     @GetMapping("/list")
     public Result<List<ApplyItem>> list(@RequestAttribute("userId") Long userId,
-                                        @RequestParam(required = false) Integer status) {
-        return Result.ok(applyService.list(userId, status));
+                                        @RequestParam(required = false) Integer status,
+                                        @RequestParam(required = false) String keyword) {
+        return Result.ok(applyService.list(userId, status, keyword));
     }
 
     /** 修改投递 */

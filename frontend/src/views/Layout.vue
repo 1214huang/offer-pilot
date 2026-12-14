@@ -1,7 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { getMe, updateSkills } from '../api/auth'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,6 +18,46 @@ const navs = [
 
 // 当前高亮菜单
 const active = computed(() => route.path)
+
+// 技能编辑弹窗
+const skillDialog = ref(false)
+const skillLoading = ref(false)
+const skillSaving = ref(false)
+const skillsText = ref('')
+
+// 打开弹窗时实时拉一次用户资料，避免显示旧技能
+async function openSkills() {
+  skillDialog.value = true
+  skillLoading.value = true
+  try {
+    const profile = await getMe()
+    skillsText.value = profile.skills.join(', ')
+  } finally {
+    skillLoading.value = false
+  }
+}
+
+// 保存技能：支持中英文逗号、顿号分隔
+async function saveSkills() {
+  const skills = skillsText.value
+    .split(/[,，、]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+  if (!skills.length) {
+    ElMessage.warning('至少填写一个技能')
+    return
+  }
+
+  skillSaving.value = true
+  try {
+    await updateSkills(skills)
+    ElMessage.success('技能已更新，下次匹配会使用新技能')
+    skillDialog.value = false
+  } finally {
+    skillSaving.value = false
+  }
+}
 
 // 退出：清 token，回到登录页
 function logout() {
@@ -63,6 +104,7 @@ function logout() {
             <span>已登录</span>
           </div>
         </div>
+        <button class="skill-btn" type="button" @click="openSkills">我的技能</button>
         <button class="logout" type="button" @click="logout">退出登录</button>
       </div>
     </aside>
@@ -71,6 +113,25 @@ function logout() {
     <main class="main">
       <router-view />
     </main>
+
+    <el-dialog v-model="skillDialog" title="我的技能" width="90%" style="max-width: 420px">
+      <div v-loading="skillLoading">
+        <p style="margin: 0 0 12px; color: #64748b; font-size: 12px; line-height: 1.6">
+          用逗号分隔，例如：Java, Spring Boot, MySQL, Redis。保存后，JD 匹配会使用新技能。
+        </p>
+        <el-input
+          v-model="skillsText"
+          type="textarea"
+          :rows="4"
+          resize="none"
+          placeholder="Java, Spring Boot, MySQL"
+        />
+      </div>
+      <template #footer>
+        <el-button @click="skillDialog = false">取消</el-button>
+        <el-button type="primary" :loading="skillSaving" @click="saveSkills">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -210,6 +271,22 @@ function logout() {
   color: #cbd5e1;
   cursor: pointer;
   font-size: 12px;
+}
+
+.skill-btn {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(37, 99, 235, 0.18);
+  color: #bfdbfe;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.skill-btn:hover {
+  background: rgba(37, 99, 235, 0.3);
 }
 
 .logout:hover {

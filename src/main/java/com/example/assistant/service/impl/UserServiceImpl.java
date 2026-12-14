@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.assistant.dto.AuthResponse;
 import com.example.assistant.dto.LoginRequest;
 import com.example.assistant.dto.RegisterRequest;
+import com.example.assistant.dto.UpdateSkillsRequest;
 import com.example.assistant.dto.UserProfile;
 import com.example.assistant.entity.User;
 import com.example.assistant.mapper.UserMapper;
@@ -72,6 +73,18 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new IllegalArgumentException("用户不存在");
         }
+        return new UserProfile(user.getId(), user.getUsername(), splitSkills(user.getSkills()));
+    }
+
+    /** 更新技能：只改技能列，不动用户名和密码 */
+    @Override
+    public UserProfile updateSkills(Long userId, UpdateSkillsRequest request) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("用户不存在");
+        }
+        user.setSkills(joinSkills(request.getSkills()));
+        userMapper.updateById(user);
         return new UserProfile(user.getId(), user.getUsername(), splitSkills(user.getSkills()));
     }
 

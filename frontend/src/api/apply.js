@@ -3,7 +3,12 @@ import http from './http'
 
 export const createApply = (data) => http.post('/apply', data)
 
-export const listApply = (status) => http.get('/apply/list', { params: status == null ? {} : { status } })
+export const listApply = (status, keyword) => {
+  const params = {}
+  if (status != null) params.status = status
+  if (keyword) params.keyword = keyword
+  return http.get('/apply/list', { params })
+}
 
 export const updateApply = (id, data) => http.put(`/apply/${id}`, data)
 
