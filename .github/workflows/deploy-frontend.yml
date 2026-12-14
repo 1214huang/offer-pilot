@@ -1,11 +1,6 @@
-name: Deploy frontend to GitHub Pages
+name: Deploy frontend to GitHub Pages (manual backup)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'frontend/**'
-      - '.github/workflows/deploy-frontend.yml'
   workflow_dispatch:
 
 permissions:
@@ -40,10 +35,8 @@ jobs:
           VITE_BASE: /offer-pilot/
         run: npm run build
 
+      # 备用部署：使用前先在 Settings → Pages 选择 GitHub Actions
       - uses: actions/configure-pages@v5
-        with:
-          # 仓库首次运行时自动启用 GitHub Pages，避免 Pages site not found
-          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
