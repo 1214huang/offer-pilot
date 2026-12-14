@@ -12,6 +12,10 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
   <img src="docs/screenshots/match.png" alt="OfferPilot JD 匹配页" width="49%" />
   <img src="docs/screenshots/apply.png" alt="OfferPilot 投递记录页" width="49%" />
 </p>
+<p align="center">
+  <img src="docs/screenshots/login-success.png" alt="登录成功动画" width="72%" />
+</p>
+<p align="center"><sub>登录成功：曲线向上生长，成功页从底部升起并做虚化过渡</sub></p>
 
 ## 在线 Demo
 
@@ -51,7 +55,7 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
 - [Tabler](https://github.com/tabler/tabler)：admin dashboard 的信息密度
 - [Tremor](https://github.com/tremorlabs/tremor)：KPI 卡片与图表语言
 
-共同点是：少用大面积渐变，强调留白、边框、层级和数据的可读性。本项目的侧边栏、卡片、状态标签和匹配分数环都按这个方向重做。
+共同点是：少用大面积渐变，强调留白、边框、层级和数据的可读性。本项目的侧边栏、卡片、状态标签和匹配分数环都按这个方向重做。登录页则单独做成暗色居中卡片，输入框用胶囊曲线，登录成功时有一条弯折线向上生长，成功页从底部升起并做模糊过渡。
 
 ## 架构
 
