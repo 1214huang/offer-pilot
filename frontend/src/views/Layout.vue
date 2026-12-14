@@ -11,9 +11,10 @@ const username = localStorage.getItem('username') || '同学'
 
 // 左侧导航配置
 const navs = [
-  { path: '/match', label: 'JD 匹配', index: '01' },
-  { path: '/apply', label: '投递记录', index: '02' },
-  { path: '/dashboard', label: '数据看板', index: '03' }
+  { path: '/match', label: '岗位匹配', index: '01' },
+  { path: '/resume', label: '简历优化', index: '02' },
+  { path: '/apply', label: '投递记录', index: '03' },
+  { path: '/dashboard', label: '数据看板', index: '04' }
 ]
 
 // 当前高亮菜单
@@ -122,7 +123,7 @@ function logout() {
     <el-dialog v-model="skillDialog" title="我的技能" width="90%" style="max-width: 420px">
       <div v-loading="skillLoading">
         <p style="margin: 0 0 12px; color: #64748b; font-size: 12px; line-height: 1.6">
-          用逗号分隔，例如：Java, Spring Boot, MySQL, Redis。保存后，JD 匹配会使用新技能。
+          用逗号分隔，例如：Java, Spring Boot, MySQL, Redis。保存后，岗位匹配会使用新技能。
         </p>
         <el-input
           v-model="skillsText"
@@ -332,7 +333,7 @@ function logout() {
   }
 
   .nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .nav-item {

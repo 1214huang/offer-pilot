@@ -183,7 +183,7 @@ function resetFilters() {
   load()
 }
 
-// 从 JD 匹配页跳过来时，自动带入岗位和 jdId
+// 从岗位匹配页跳过来时，自动带入岗位和 jdId
 function applyQueryPrefill() {
   const jdId = Number(route.query.jdId)
   if (Number.isFinite(jdId) && jdId > 0) {
@@ -217,7 +217,7 @@ onMounted(async () => {
       type="info"
       :closable="false"
       show-icon
-      title="已从 JD 匹配带入岗位，补充公司名称后保存即可。"
+      title="已从岗位匹配带入岗位，补充公司名称后保存即可。"
     />
 
     <!-- 新增投递表单 -->

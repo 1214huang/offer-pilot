@@ -1,4 +1,4 @@
-// JD 匹配相关接口
+// 岗位匹配相关接口
 import http from './http'
 
 export const matchJd = (data) => http.post('/jd/match', data)

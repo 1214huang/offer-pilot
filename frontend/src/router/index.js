@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../views/Login.vue'
 import Layout from '../views/Layout.vue'
 import Match from '../views/Match.vue'
+import Resume from '../views/Resume.vue'
 import Apply from '../views/Apply.vue'
 import Dashboard from '../views/Dashboard.vue'
 
@@ -17,6 +18,7 @@ const router = createRouter({
       redirect: '/match',
       children: [
         { path: 'match', component: Match },
+        { path: 'resume', component: Resume },
         { path: 'apply', component: Apply },
         { path: 'dashboard', component: Dashboard }
       ]

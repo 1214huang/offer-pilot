@@ -155,7 +155,7 @@ async function submit() {
       <div class="login-intro">
         <span class="kicker">Internship workspace</span>
         <h1>把每一次投递，<br />变成有准备的下一步。</h1>
-        <p>匹配 JD、记录进度、看清差距。</p>
+        <p>匹配岗位、记录进度、看清差距。</p>
       </div>
 
       <section class="login-card">

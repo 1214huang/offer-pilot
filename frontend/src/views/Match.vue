@@ -6,10 +6,10 @@ import { getJdHistory, matchJd } from '../api/jd'
 
 const router = useRouter()
 
-// 示例 JD，方便第一次直接点按钮体验
+// 示例岗位，方便第一次直接点按钮体验
 const sampleJd = `负责后端服务开发，要求熟悉 Java、Spring Boot、MySQL、Redis，了解 Kafka、Docker、微服务，有高并发经验；前端了解 JavaScript 即可。`
 
-// 左侧表单：岗位标题 + JD 原文
+// 左侧表单：岗位标题 + 岗位描述
 const form = reactive({
   title: 'Java 后端开发实习生',
   rawText: ''
@@ -33,7 +33,7 @@ function goApply() {
   })
 }
 
-// 点“填入示例 JD”时把示例文本放进输入框
+// 点“填入示例岗位”时把示例文本放进输入框
 function fillSample() {
   form.rawText = sampleJd
 }
@@ -45,7 +45,7 @@ async function runMatch() {
     return
   }
   if (!form.rawText.trim()) {
-    ElMessage.warning('先把 JD 内容粘贴进来')
+    ElMessage.warning('先把岗位描述粘贴进来')
     return
   }
 
@@ -98,19 +98,19 @@ onMounted(loadHistory)
   <div class="page">
     <div class="page-header">
       <div>
-        <span class="page-kicker">Workspace / JD 匹配</span>
-        <h1 class="page-title">JD 技能匹配</h1>
-        <p class="page-sub">粘贴岗位 JD，看看你已经会什么、还差什么。</p>
+        <span class="page-kicker">Workspace / 岗位匹配</span>
+        <h1 class="page-title">岗位匹配</h1>
+        <p class="page-sub">粘贴岗位描述，看看你已经会什么、还差什么。</p>
       </div>
-      <el-button plain @click="fillSample">填入示例 JD</el-button>
+      <el-button plain @click="fillSample">填入示例岗位</el-button>
     </div>
 
     <div class="match-layout">
-      <!-- 左侧：粘贴 JD 的输入区 -->
+      <!-- 左侧：粘贴岗位描述的输入区 -->
       <section class="card editor-card">
         <div class="section-head">
           <h2>岗位信息</h2>
-          <span>越完整的 JD，匹配越准</span>
+          <span>描述越完整，匹配越准</span>
         </div>
 
         <el-form label-position="top">
@@ -118,7 +118,7 @@ onMounted(loadHistory)
             <el-input v-model="form.title" size="large" placeholder="例如：Java 后端开发实习生" />
           </el-form-item>
 
-          <el-form-item label="JD 内容">
+          <el-form-item label="岗位描述">
             <el-input
               v-model="form.rawText"
               type="textarea"
@@ -130,7 +130,7 @@ onMounted(loadHistory)
         </el-form>
 
         <div class="editor-foot">
-          <span class="muted">当前会从 JD 中识别 Java、Spring Boot、MySQL、Redis 等技能</span>
+          <span class="muted">当前会从岗位描述中识别 Java、Spring Boot、MySQL、Redis 等技能</span>
           <el-button type="primary" size="large" :loading="loading" @click="runMatch">
             开始匹配
           </el-button>
@@ -147,7 +147,7 @@ onMounted(loadHistory)
         <div v-if="!result" class="empty-state">
           <div class="empty-ring">0</div>
           <strong>还没有匹配结果</strong>
-          <p>把左边的 JD 粘进来，然后点“开始匹配”。</p>
+          <p>把左边的岗位描述粘进来，然后点“开始匹配”。</p>
         </div>
 
         <template v-else>
@@ -171,12 +171,12 @@ onMounted(loadHistory)
           </div>
 
           <div class="result-actions">
-            <el-button type="primary" @click="goApply">用这个 JD 去投递</el-button>
+            <el-button type="primary" @click="goApply">用这个岗位去投递</el-button>
           </div>
 
           <div class="mini-stats">
             <div>
-              <span>JD 要求</span>
+              <span>岗位要求</span>
               <strong>{{ result.jdSkills.length }}</strong>
             </div>
             <div>
@@ -208,13 +208,13 @@ onMounted(loadHistory)
             <div v-if="result.missing.length" class="tag-row">
               <el-tag v-for="skill in result.missing" :key="skill" type="warning" effect="light">{{ skill }}</el-tag>
             </div>
-            <p v-else class="muted small">JD 要求的技能你都有了。</p>
+            <p v-else class="muted small">岗位要求的技能你都有了。</p>
           </div>
 
           <div class="skill-section">
             <div class="skill-title">
               <span class="dot gray-dot"></span>
-              JD 识别到的技能
+              岗位要求里的技能
             </div>
             <div class="tag-row">
               <el-tag v-for="skill in result.jdSkills" :key="skill" effect="plain">{{ skill }}</el-tag>
@@ -232,7 +232,7 @@ onMounted(loadHistory)
       </div>
 
       <div v-if="historyLoading" class="empty">加载中...</div>
-      <div v-else-if="!history.length" class="empty">还没有历史记录，先匹配一个 JD。</div>
+      <div v-else-if="!history.length" class="empty">还没有历史记录，先匹配一个岗位。</div>
       <div v-else class="history-list">
         <div v-for="item in history" :key="item.id" class="history-item">
           <div class="history-main">

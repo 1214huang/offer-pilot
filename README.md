@@ -1,16 +1,19 @@
 # OfferPilot
 
-> 实习投递与技能匹配助手
+> 实习投递、岗位匹配与简历优化助手
 
-OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分析技能差距；记录投递进度，查看面试转化。它不是招聘网站，也不自动投简历，而是帮你把“找工作”这件事变得可量化、可复盘。
+OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位描述，分析技能差距；诊断简历，给出可执行的修改建议；记录投递进度，查看面试转化。它不是招聘网站，也不自动投简历，而是帮你把“找工作”这件事变得可量化、可复盘。
 
 <p align="center">
   <img src="docs/screenshots/login.png" alt="OfferPilot 登录页" width="49%" />
   <img src="docs/screenshots/dashboard.png" alt="OfferPilot 数据看板" width="49%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/match.png" alt="OfferPilot JD 匹配页" width="49%" />
+  <img src="docs/screenshots/match.png" alt="OfferPilot 岗位匹配页" width="49%" />
   <img src="docs/screenshots/apply.png" alt="OfferPilot 投递记录页" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/resume.png" alt="OfferPilot 简历优化页" width="72%" />
 </p>
 <p align="center">
   <img src="docs/screenshots/login-success.png" alt="登录成功动画" width="72%" />
@@ -28,10 +31,11 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
 ## 功能
 
 - 注册 / 登录，JWT 鉴权
-- 技能库可随时修改，JD 匹配始终使用最新技能
-- 粘贴 JD，自动提取技能关键词
+- 技能库可随时修改，岗位匹配始终使用最新技能
+- 粘贴岗位描述，自动提取技能关键词
 - 与个人技能库对比，输出匹配分、已掌握、待补齐
-- 匹配结果可一键带入投递，保留 JD 关联
+- 匹配结果可一键带入投递，保留岗位关联
+- 简历诊断：简历 + 目标岗位描述，输出匹配分、缺失关键词、结构检查和总结草稿
 - 记录公司、岗位、投递日期、状态和备注
 - 投递记录支持关键词 / 状态筛选和整条编辑
 - 看板统计投递数、笔试数、面试数、Offer 数和推进率
@@ -174,8 +178,9 @@ VITE_API_BASE: https://offer-pilot-production-b6e971d8.up.railway.app/api
 | POST | `/api/auth/login` | 登录，返回 JWT | 否 |
 | GET | `/api/auth/me` | 当前用户信息 | 是 |
 | PUT | `/api/auth/skills` | 更新当前用户技能 | 是 |
-| POST | `/api/jd/match` | JD 技能匹配 | 是 |
+| POST | `/api/jd/match` | 岗位匹配 | 是 |
 | GET | `/api/jd/history` | 匹配历史 | 是 |
+| POST | `/api/resume/optimize` | 简历诊断与优化建议 | 是 |
 | POST | `/api/apply` | 新增投递 | 是 |
 | GET | `/api/apply/list` | 投递列表，可传 `status` / `keyword` | 是 |
 | PUT | `/api/apply/{id}` | 修改投递 | 是 |
@@ -193,7 +198,7 @@ Authorization: Bearer <token>
 | 表 | 作用 |
 |---|---|
 | `app_user` | 用户、密码哈希、技能库 |
-| `jd_record` | 每次 JD 匹配的结果 |
+| `jd_record` | 每次岗位匹配的结果 |
 | `apply_record` | 投递记录与状态 |
 
 H2 控制台：
