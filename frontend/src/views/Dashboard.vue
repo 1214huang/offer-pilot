@@ -20,11 +20,11 @@ let chart = null
 
 // 右侧“进度概览”每一行的配置
 const statusRows = [
-  { key: 'submitted', label: '已投递', color: '#64748b' },
-  { key: 'written', label: '笔试', color: '#d97706' },
-  { key: 'interview', label: '面试', color: '#2563eb' },
-  { key: 'offer', label: 'Offer', color: '#16a34a' },
-  { key: 'rejected', label: '已拒绝', color: '#dc2626' }
+  { key: 'submitted', label: '已投递', color: '#a1a1aa' },
+  { key: 'written', label: '笔试', color: '#f59e0b' },
+  { key: 'interview', label: '面试', color: '#3b82f6' },
+  { key: 'offer', label: 'Offer', color: '#10b981' },
+  { key: 'rejected', label: '已拒绝', color: '#ef4444' }
 ]
 
 // 拉统计数据，等 DOM 更新后再画图
@@ -51,37 +51,38 @@ function renderChart() {
       trigger: 'axis',
       axisPointer: { type: 'shadow' }
     },
-    grid: { left: 24, right: 18, top: 20, bottom: 28, containLabel: true },
+    grid: { left: 16, right: 14, top: 28, bottom: 24, containLabel: true },
     xAxis: {
       type: 'category',
       data: ['已投递', '笔试', '面试', 'Offer', '拒绝'],
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
-      axisLabel: { color: '#64748b', fontSize: 12 }
+      axisLine: { lineStyle: { color: '#e4e4e7' } },
+      axisLabel: { color: '#71717a', fontSize: 12 }
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
-      axisLabel: { color: '#94a3b8', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#f1f5f9' } }
+      axisLabel: { color: '#a1a1aa', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#f4f4f5' } }
     },
     series: [
       {
         type: 'bar',
-        barWidth: 30,
+        barWidth: 26,
         data: [
-          { value: stats.value.submitted, itemStyle: { color: '#64748b' } },
-          { value: stats.value.written, itemStyle: { color: '#d97706' } },
-          { value: stats.value.interview, itemStyle: { color: '#2563eb' } },
-          { value: stats.value.offer, itemStyle: { color: '#16a34a' } },
-          { value: stats.value.rejected, itemStyle: { color: '#dc2626' } }
+          { value: stats.value.submitted, itemStyle: { color: '#a1a1aa' } },
+          { value: stats.value.written, itemStyle: { color: '#f59e0b' } },
+          { value: stats.value.interview, itemStyle: { color: '#3b82f6' } },
+          { value: stats.value.offer, itemStyle: { color: '#10b981' } },
+          { value: stats.value.rejected, itemStyle: { color: '#ef4444' } }
         ],
-        itemStyle: { borderRadius: [7, 7, 0, 0] },
+        itemStyle: { borderRadius: [6, 6, 0, 0] },
         label: {
           show: true,
           position: 'top',
-          color: '#0f172a',
-          fontSize: 12
+          color: '#18181b',
+          fontSize: 12,
+          fontWeight: 600
         }
       }
     ]
@@ -111,6 +112,7 @@ onBeforeUnmount(() => {
   <div v-loading="loading" class="page">
     <div class="page-header">
       <div>
+        <span class="page-kicker">Workspace / 数据看板</span>
         <h1 class="page-title">数据看板</h1>
         <p class="page-sub">投递不是越多越好，要看进度和转化。</p>
       </div>
@@ -120,22 +122,53 @@ onBeforeUnmount(() => {
     <!-- 顶部四个关键指标 -->
     <div class="stat-grid">
       <div class="stat-card">
-        <div class="stat-label">总投递</div>
+        <div class="stat-top">
+          <span class="stat-label">总投递</span>
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 3 8l9 5 9-5-9-5Z" />
+              <path d="m3 16 9 5 9-5" />
+            </svg>
+          </span>
+        </div>
         <div class="stat-value">{{ stats.total }}</div>
-        <div class="stat-note">所有记录</div>
+        <div class="stat-note">所有投递记录</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">进入笔试 / 面试</div>
+        <div class="stat-top">
+          <span class="stat-label">进入笔试 / 面试</span>
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h4l3-7 4 14 3-7h4" />
+            </svg>
+          </span>
+        </div>
         <div class="stat-value">{{ stats.written + stats.interview }}</div>
         <div class="stat-note">有进展的机会</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Offer</div>
+        <div class="stat-top">
+          <span class="stat-label">Offer</span>
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M8.5 12 7 21l5-3 5 3-1.5-9" />
+            </svg>
+          </span>
+        </div>
         <div class="stat-value green">{{ stats.offer }}</div>
         <div class="stat-note">最终结果</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">推进率</div>
+        <div class="stat-top">
+          <span class="stat-label">推进率</span>
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 17 6-6 4 4 8-8" />
+              <path d="M15 7h6v6" />
+            </svg>
+          </span>
+        </div>
         <div class="stat-value">{{ stats.progressRate }}%</div>
         <div class="stat-note">笔试 + 面试 + Offer / 总数</div>
       </div>
@@ -193,6 +226,16 @@ onBeforeUnmount(() => {
   grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
   gap: 18px;
   margin-top: 18px;
+  align-items: stretch;
+}
+
+.side-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-card .tip {
+  margin-top: auto;
 }
 
 .section-head {
@@ -200,12 +243,13 @@ onBeforeUnmount(() => {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .section-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -216,7 +260,7 @@ onBeforeUnmount(() => {
 
 .chart {
   width: 100%;
-  height: 340px;
+  height: 330px;
 }
 
 .status-list {
@@ -272,16 +316,17 @@ onBeforeUnmount(() => {
 
 .tip {
   margin-top: 18px;
-  padding: 14px;
-  border-radius: 12px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #f4f4f5;
+  border: 1px solid var(--line);
+  color: #52525b;
   font-size: 12px;
   line-height: 1.6;
 }
 
 .green {
-  color: #16a34a;
+  color: #059669;
 }
 
 @media (max-width: 980px) {

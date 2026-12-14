@@ -82,6 +82,7 @@ async function submit() {
     <!-- 左侧品牌介绍 -->
     <section class="brand-panel">
       <div class="brand-mark">OP</div>
+      <span class="brand-kicker">Internship workspace</span>
       <h1>OfferPilot</h1>
       <p class="brand-sub">把每一次投递，变成有准备的下一步。</p>
 
@@ -164,71 +165,107 @@ async function submit() {
   overflow: hidden;
   padding: 64px 56px;
   color: #fff;
-  background: #0f172a;
+  background: #09090b;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
+.brand-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 30% 20%, #000, transparent 74%);
+}
+
 .brand-panel::after {
   content: "";
   position: absolute;
-  width: 420px;
-  height: 420px;
-  right: -160px;
-  bottom: -160px;
+  width: 540px;
+  height: 540px;
+  right: -190px;
+  bottom: -230px;
   border-radius: 50%;
-  background: rgba(37, 99, 235, 0.22);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.26), transparent 65%);
+  filter: blur(12px);
+}
+
+.brand-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 .brand-mark {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  background: #2563eb;
+  background: #fafafa;
+  color: #09090b;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
 
+.brand-kicker {
+  margin-top: 26px;
+  color: #71717a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .brand-panel h1 {
-  margin: 26px 0 0;
-  font-size: 46px;
-  letter-spacing: -0.045em;
+  margin: 10px 0 0;
+  font-size: 48px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
 }
 
 .brand-sub {
   margin: 12px 0 0;
-  max-width: 380px;
-  color: #cbd5e1;
+  max-width: 390px;
+  color: #a1a1aa;
   font-size: 15px;
   line-height: 1.7;
 }
 
 .feature-list {
-  margin: 36px 0 0;
+  margin: 34px 0 0;
   padding: 0;
   list-style: none;
   display: grid;
   gap: 14px;
-  color: #e2e8f0;
-  font-size: 14px;
+  color: #d4d4d8;
+  font-size: 13.5px;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: center;
 }
 
 .feature-list li::before {
-  content: "✓";
-  color: #60a5fa;
+  content: "";
+  width: 6px;
+  height: 6px;
   margin-right: 10px;
+  border-radius: 2px;
+  background: #3b82f6;
 }
 
 .brand-foot {
   position: absolute;
   left: 56px;
   bottom: 40px;
-  color: #64748b;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  color: #52525b;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -236,57 +273,65 @@ async function submit() {
   display: grid;
   place-items: center;
   padding: 36px;
+  background: #fafafa;
 }
 
 .form-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 410px;
+  padding: 34px 32px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 20px 44px rgba(24, 24, 27, 0.04);
 }
 
 .form-card h2 {
   margin: 0;
   font-size: 26px;
-  letter-spacing: -0.03em;
+  font-weight: 650;
+  letter-spacing: -0.035em;
 }
 
 .hint {
   margin: 8px 0 22px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .mode-switch {
   display: inline-flex;
-  padding: 4px;
+  padding: 3px;
   margin-bottom: 22px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f4f4f5;
 }
 
 .mode-switch button {
   border: 0;
   background: transparent;
-  padding: 7px 20px;
+  padding: 6px 18px;
   border-radius: 7px;
-  color: #64748b;
+  color: var(--muted);
   cursor: pointer;
+  font-size: 13px;
 }
 
 .mode-switch button.active {
   background: #fff;
-  color: #0f172a;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  color: #18181b;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
 }
 
 .submit {
   width: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .switch-hint {
   margin: 18px 0 0;
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -297,28 +342,30 @@ async function submit() {
   gap: 12px;
   margin-top: 14px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  color: #64748b;
+  border-radius: 9px;
+  background: #fafafa;
+  border: 1px solid var(--line);
+  color: var(--muted);
   font-size: 12px;
 }
 
 .demo-tip button {
   border: 0;
   background: transparent;
-  color: #2563eb;
+  color: #18181b;
   cursor: pointer;
   padding: 0;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .switch-hint button {
   border: 0;
   background: transparent;
-  color: #2563eb;
+  color: #18181b;
   cursor: pointer;
   padding: 0;
+  font-weight: 500;
 }
 
 @media (max-width: 860px) {
@@ -340,6 +387,12 @@ async function submit() {
 
   .form-panel {
     padding: 28px 20px 48px;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-card {
+    padding: 26px 20px;
   }
 }
 </style>

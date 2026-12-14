@@ -82,6 +82,7 @@ function logout() {
       </div>
 
       <!-- 三个功能页的导航 -->
+      <div class="nav-label">Workspace</div>
       <nav class="nav">
         <router-link
           v-for="item in navs"
@@ -111,7 +112,11 @@ function logout() {
 
     <!-- 右侧内容区，具体页面由路由决定 -->
     <main class="main">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <transition name="page" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
     </main>
 
     <el-dialog v-model="skillDialog" title="我的技能" width="90%" style="max-width: 420px">
@@ -139,36 +144,37 @@ function logout() {
 .shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 238px minmax(0, 1fr);
+  grid-template-columns: 244px minmax(0, 1fr);
 }
 
 .sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
-  padding: 26px 18px 22px;
+  padding: 24px 16px 18px;
   display: flex;
   flex-direction: column;
-  color: #e2e8f0;
-  background: #0f172a;
+  color: #e4e4e7;
+  background: #09090b;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 10px 26px;
+  gap: 11px;
+  padding: 0 8px 24px;
 }
 
 .logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: #2563eb;
-  color: #fff;
-  font-size: 13px;
+  background: #fafafa;
+  color: #09090b;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
@@ -179,73 +185,85 @@ function logout() {
 }
 
 .brand-text strong {
-  font-size: 15px;
+  color: #fafafa;
+  font-size: 14px;
   letter-spacing: -0.02em;
 }
 
 .brand-text span {
-  color: #64748b;
+  color: #71717a;
   font-size: 11px;
+}
+
+.nav-label {
+  margin: 4px 10px 8px;
+  color: #52525b;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .nav {
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 11px 12px;
-  border-radius: 10px;
-  color: #94a3b8;
-  font-size: 14px;
+  gap: 11px;
+  padding: 10px 11px;
+  border-radius: 8px;
+  color: #a1a1aa;
+  font-size: 13.5px;
   transition: background 0.16s ease, color 0.16s ease;
 }
 
 .nav-item:hover {
-  background: rgba(148, 163, 184, 0.1);
-  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fafafa;
 }
 
 .nav-item.active {
-  background: #1d4ed8;
+  background: rgba(255, 255, 255, 0.09);
   color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 .nav-index {
+  min-width: 16px;
   font-size: 10px;
-  color: #64748b;
-  letter-spacing: 0.08em;
+  color: #52525b;
+  letter-spacing: 0.06em;
 }
 
 .nav-item.active .nav-index {
-  color: #bfdbfe;
+  color: #fafafa;
 }
 
 .sidebar-foot {
   margin-top: auto;
-  padding: 16px 10px 0;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 14px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .user {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 9px;
+  margin-bottom: 13px;
 }
 
 .avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #1e293b;
-  color: #bfdbfe;
-  font-size: 13px;
+  background: #27272a;
+  color: #fafafa;
+  font-size: 12px;
 }
 
 .user div {
@@ -254,43 +272,44 @@ function logout() {
 }
 
 .user strong {
-  font-size: 13px;
+  color: #fafafa;
+  font-size: 12.5px;
 }
 
 .user span:not(.avatar) {
-  color: #64748b;
-  font-size: 11px;
+  color: #71717a;
+  font-size: 10.5px;
 }
 
 .logout {
   width: 100%;
-  padding: 9px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  border-radius: 9px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
   background: transparent;
-  color: #cbd5e1;
+  color: #a1a1aa;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .skill-btn {
   width: 100%;
   margin-bottom: 8px;
   padding: 8px 12px;
-  border: 0;
-  border-radius: 9px;
-  background: rgba(37, 99, 235, 0.18);
-  color: #bfdbfe;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .skill-btn:hover {
-  background: rgba(37, 99, 235, 0.3);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .logout:hover {
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .main {
@@ -323,6 +342,7 @@ function logout() {
   }
 
   .nav-index,
+  .nav-label,
   .sidebar-foot {
     display: none;
   }

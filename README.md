@@ -4,9 +4,14 @@
 
 OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分析技能差距；记录投递进度，查看面试转化。它不是招聘网站，也不自动投简历，而是帮你把“找工作”这件事变得可量化、可复盘。
 
-![OfferPilot 登录页](docs/screenshots/login.png)
-
-![OfferPilot JD 匹配页](docs/screenshots/match.png)
+<p align="center">
+  <img src="docs/screenshots/login.png" alt="OfferPilot 登录页" width="49%" />
+  <img src="docs/screenshots/dashboard.png" alt="OfferPilot 数据看板" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/match.png" alt="OfferPilot JD 匹配页" width="49%" />
+  <img src="docs/screenshots/apply.png" alt="OfferPilot 投递记录页" width="49%" />
+</p>
 
 ## 在线 Demo
 
@@ -36,6 +41,17 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位 JD，分
 | 鉴权 | JWT + BCrypt |
 | 前端 | Vue 3、Vite、Vue Router、Element Plus、ECharts |
 | 构建 | Maven Wrapper、npm |
+
+## 设计参考
+
+界面改版参考了 GitHub 上几个热门项目：
+
+- [shadcn-ui/ui](https://github.com/shadcn-ui/ui)：中性色、细边框、可组合组件
+- [shadcn-admin](https://github.com/satnaing/shadcn-admin)：侧边栏、数据页布局、命令搜索
+- [Tabler](https://github.com/tabler/tabler)：admin dashboard 的信息密度
+- [Tremor](https://github.com/tremorlabs/tremor)：KPI 卡片与图表语言
+
+共同点是：少用大面积渐变，强调留白、边框、层级和数据的可读性。本项目的侧边栏、卡片、状态标签和匹配分数环都按这个方向重做。
 
 ## 架构
 

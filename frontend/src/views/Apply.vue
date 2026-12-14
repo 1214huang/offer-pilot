@@ -204,6 +204,7 @@ onMounted(async () => {
   <div class="page">
     <div class="page-header">
       <div>
+        <span class="page-kicker">Workspace / 投递记录</span>
         <h1 class="page-title">投递记录</h1>
         <p class="page-sub">把每一次投递记下来，别让机会停在聊天记录里。</p>
       </div>
@@ -275,7 +276,7 @@ onMounted(async () => {
     <section class="card table-card">
       <div class="section-head">
         <h2>我的投递</h2>
-        <span>共 {{ rows.length }} 条</span>
+        <span class="count-pill">{{ rows.length }} 条</span>
       </div>
 
       <div class="filter-bar">
@@ -376,21 +377,31 @@ onMounted(async () => {
 <style scoped>
 .section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .section-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .section-head span {
   color: var(--muted);
   font-size: 12px;
+}
+
+.count-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fafafa;
+  color: #52525b !important;
+  font-size: 11px !important;
 }
 
 .from-jd {
@@ -418,15 +429,23 @@ onMounted(async () => {
 }
 
 .table-card {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .filter-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
   margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+:deep(.el-table .el-select) {
+  width: 100%;
 }
 
 .edit-grid {

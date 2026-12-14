@@ -98,6 +98,7 @@ onMounted(loadHistory)
   <div class="page">
     <div class="page-header">
       <div>
+        <span class="page-kicker">Workspace / JD 匹配</span>
         <h1 class="page-title">JD 技能匹配</h1>
         <p class="page-sub">粘贴岗位 JD，看看你已经会什么、还差什么。</p>
       </div>
@@ -151,14 +152,16 @@ onMounted(loadHistory)
 
         <template v-else>
           <div class="result-hero">
-            <el-progress
-              type="circle"
-              :percentage="result.score"
-              :width="118"
-              :stroke-width="8"
-              :color="scoreColor(result.score)"
-            />
+            <div class="score-ring" :style="{ '--score': result.score, '--ring': scoreColor(result.score) }">
+              <div class="score-inner">
+                <strong>{{ result.score }}</strong>
+                <span>匹配分</span>
+              </div>
+            </div>
             <div class="hero-copy">
+              <span class="result-pill" :class="result.score >= 80 ? 'good' : result.score >= 60 ? 'mid' : 'low'">
+                {{ result.score >= 80 ? '建议投递' : result.score >= 60 ? '补齐后投' : '先补短板' }}
+              </span>
               <span class="eyebrow">技能匹配度</span>
               <strong>{{ result.hit.length }} / {{ result.jdSkills.length }} 项命中</strong>
               <p>
@@ -168,7 +171,7 @@ onMounted(loadHistory)
           </div>
 
           <div class="result-actions">
-            <el-button type="primary" plain @click="goApply">用这个 JD 去投递</el-button>
+            <el-button type="primary" @click="goApply">用这个 JD 去投递</el-button>
           </div>
 
           <div class="mini-stats">
@@ -263,12 +266,13 @@ onMounted(loadHistory)
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .section-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -331,17 +335,86 @@ onMounted(loadHistory)
   display: flex;
   align-items: center;
   gap: 22px;
-  padding: 4px 0 20px;
+  padding: 6px 0 20px;
   border-bottom: 1px solid var(--line);
+}
+
+.score-ring {
+  width: 124px;
+  height: 124px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: conic-gradient(var(--ring) calc(var(--score) * 1%), #e4e4e7 0);
+}
+
+.score-ring::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.score-inner {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.score-inner strong {
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.score-inner span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
 }
 
 .hero-copy {
   display: grid;
+  justify-items: start;
   gap: 6px;
 }
 
+.result-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.result-pill.good {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.result-pill.mid {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.result-pill.low {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 .eyebrow {
-  color: var(--muted);
+  color: #a1a1aa;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -349,6 +422,7 @@ onMounted(loadHistory)
 
 .hero-copy strong {
   font-size: 20px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -377,8 +451,9 @@ onMounted(loadHistory)
   display: grid;
   gap: 4px;
   padding: 12px;
-  border-radius: 12px;
-  background: var(--soft);
+  border-radius: 10px;
+  background: #fafafa;
+  border: 1px solid var(--line);
 }
 
 .mini-stats span {
@@ -391,11 +466,32 @@ onMounted(loadHistory)
 }
 
 .green {
-  color: #16a34a;
+  color: #059669;
 }
 
 .orange {
   color: #d97706;
+}
+
+.tag-row :deep(.el-tag) {
+  border: 0;
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+
+.tag-row :deep(.el-tag--success) {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.tag-row :deep(.el-tag--warning) {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.tag-row :deep(.el-tag--info) {
+  background: #f4f4f5;
+  color: #52525b;
 }
 
 .skill-section {
@@ -449,8 +545,15 @@ onMounted(loadHistory)
   grid-template-columns: minmax(0, 1fr) 64px auto;
   align-items: center;
   gap: 16px;
-  padding: 14px 0;
+  padding: 13px 10px;
+  margin: 0 -10px;
   border-top: 1px solid var(--line);
+  border-radius: 8px;
+  transition: background 0.16s ease;
+}
+
+.history-item:hover {
+  background: #fafafa;
 }
 
 .history-main {
