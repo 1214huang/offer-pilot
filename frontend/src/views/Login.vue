@@ -297,6 +297,7 @@ async function submit() {
   display: flex;
   align-items: center;
   gap: 10px;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease, filter 0.8s ease;
 }
 
 .brand-mark {
@@ -336,6 +337,7 @@ async function submit() {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease, filter 0.8s ease;
 }
 
 .login-center {
@@ -348,6 +350,22 @@ async function submit() {
   justify-content: center;
   gap: 28px;
   padding: 104px 24px 52px;
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease, filter 0.8s ease;
+  will-change: transform, opacity, filter;
+}
+
+/* 成功页升起时，登录内容整体向上退场 */
+.login-page.is-success .login-center {
+  transform: translateY(-18vh) scale(0.965);
+  opacity: 0;
+  filter: blur(12px);
+}
+
+.login-page.is-success .login-brand,
+.login-page.is-success .login-meta {
+  transform: translateY(-60px);
+  opacity: 0;
+  filter: blur(6px);
 }
 
 .login-intro {
@@ -585,6 +603,8 @@ async function submit() {
   padding: 24px;
   background: rgba(9, 9, 11, 0.76);
   backdrop-filter: blur(20px);
+  transform-origin: 50% 100%;
+  will-change: transform, opacity, filter;
 }
 
 .success-inner {
@@ -650,16 +670,25 @@ async function submit() {
 }
 
 .success-rise-enter-active {
-  transition:
-    transform 0.82s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.62s ease,
-    filter 0.82s ease;
+  animation: successRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.success-rise-enter-from {
-  transform: translateY(100%);
-  opacity: 0;
-  filter: blur(18px);
+@keyframes successRise {
+  0% {
+    transform: translateY(100%) scale(0.92);
+    opacity: 0;
+    filter: blur(18px);
+  }
+  55% {
+    transform: translateY(0) scale(1.035);
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 
 .success-rise-leave-active {
@@ -719,12 +748,18 @@ async function submit() {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .login-center,
+  .login-brand,
+  .login-meta {
+    transition: none;
+  }
+
   .success-curve path {
     transition: none !important;
   }
 
   .success-rise-enter-active {
-    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
   }
 
   .curve-dot,
