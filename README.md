@@ -108,6 +108,14 @@ http://localhost:8080
 GET http://localhost:8080/api/health
 ```
 
+### 运行后端测试
+
+```powershell
+.\mvnw.cmd test
+```
+
+当前覆盖：简历诊断评分与自动存档、投递状态统计与 8 周趋势、诊断历史分数变化、历史回看与归属校验。
+
 ### 2. 启动前端
 
 ```powershell
