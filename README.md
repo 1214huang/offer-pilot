@@ -36,6 +36,7 @@ OfferPilot 是一个面向实习求职者的全栈工具：粘贴岗位描述，
 - 与个人技能库对比，输出匹配分、已掌握、待补齐
 - 匹配结果可一键带入投递，保留岗位关联
 - 简历诊断：简历 + 招聘要求，拆出硬性项和加分项，输出匹配分、缺失关键词、结构检查和总结草稿
+- 诊断历史自动存档，显示与上一次的分数变化，支持回看、删除和导出 txt 报告
 - 缺失项只给“怎么补”的建议，不替用户编经历，也不把“了解”写成“精通”
 - 记录公司、岗位、投递日期、状态和备注
 - 投递记录支持关键词 / 状态筛选和整条编辑
@@ -183,6 +184,9 @@ VITE_API_BASE: https://offer-pilot-production-b6e971d8.up.railway.app/api
 | POST | `/api/jd/match` | 岗位匹配 | 是 |
 | GET | `/api/jd/history` | 匹配历史 | 是 |
 | POST | `/api/resume/optimize` | 简历诊断与优化建议 | 是 |
+| GET | `/api/resume/history` | 诊断历史与分数变化 | 是 |
+| GET | `/api/resume/history/{id}` | 回看某次诊断结果 | 是 |
+| DELETE | `/api/resume/history/{id}` | 删除诊断记录 | 是 |
 | POST | `/api/apply` | 新增投递 | 是 |
 | GET | `/api/apply/list` | 投递列表，可传 `status` / `keyword` | 是 |
 | PUT | `/api/apply/{id}` | 修改投递 | 是 |
@@ -201,6 +205,7 @@ Authorization: Bearer <token>
 |---|---|
 | `app_user` | 用户、密码哈希、技能库 |
 | `jd_record` | 每次岗位匹配的结果 |
+| `resume_record` | 每次简历诊断的结果 |
 | `apply_record` | 投递记录与状态 |
 
 H2 控制台：

@@ -1,10 +1,18 @@
 <script setup>
-import { reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
-import { optimizeResume } from '../api/resume'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  deleteResumeHistory,
+  getResumeHistory,
+  getResumeHistoryDetail,
+  optimizeResume
+} from '../api/resume'
 
 const loading = ref(false)
+const historyLoading = ref(false)
 const result = ref(null)
+const history = ref([])
+const currentDelta = ref(null)
 
 const form = reactive({
   targetTitle: '',
@@ -29,6 +37,14 @@ const sampleJd = `负责后端服务开发，参与订单和商品模块，团�
 
 const sampleRequirements = `硬性要求：熟悉 Java、Spring Boot、MySQL、Redis；了解 Kafka、Docker、微服务；有高并发经验。
 加分项：有线上项目部署经验，写过接口文档。`
+
+// 分数变化文案：历史列表和当前结果共用
+const deltaText = computed(() => {
+  if (currentDelta.value === null) return ''
+  if (currentDelta.value > 0) return `比上一次 +${currentDelta.value} 分`
+  if (currentDelta.value < 0) return `比上一次 ${currentDelta.value} 分`
+  return '本次为首次诊断'
+})
 
 // 根据分数换颜色：80 以上绿，60 以上橙，否则红
 function scoreColor(score) {
@@ -60,7 +76,11 @@ async function optimize() {
       jobDescription: form.jobDescription.trim(),
       jobRequirements: form.jobRequirements.trim()
     })
-    ElMessage.success('诊断完成')
+    await loadHistory()
+    if (history.value.length) {
+      currentDelta.value = history.value[0].scoreDelta
+    }
+    ElMessage.success('诊断完成，已存入历史')
   } finally {
     loading.value = false
   }
@@ -86,6 +106,95 @@ async function copySuggestions() {
     ElMessage.warning('浏览器不允许复制，请手动选中文本')
   }
 }
+
+// 拉取诊断历史
+async function loadHistory() {
+  historyLoading.value = true
+  try {
+    history.value = await getResumeHistory()
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+// 回看某次诊断，同时带上当时与上一次的分数变化
+async function viewHistory(item) {
+  historyLoading.value = true
+  try {
+    result.value = await getResumeHistoryDetail(item.id)
+    currentDelta.value = item.scoreDelta
+    ElMessage.success(`已载入 ${formatTime(item.createdAt)} 的诊断`)
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+// 删除一条诊断历史
+async function removeHistory(item) {
+  try {
+    await ElMessageBox.confirm('删除这条诊断记录？删除后无法恢复。', '提示', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    })
+  } catch {
+    return
+  }
+  await deleteResumeHistory(item.id)
+  await loadHistory()
+  ElMessage.success('已删除')
+}
+
+// 导出当前诊断报告为 txt
+function exportReport() {
+  if (!result.value) return
+  const r = result.value
+  const lines = [
+    'OfferPilot 简历诊断报告',
+    `生成时间：${new Date().toLocaleString('zh-CN')}`,
+    '',
+    `简历得分：${r.score}`,
+    `简历字数：${r.charCount}`,
+    '',
+    '岗位关键词：',
+    `已命中：${r.matchedSkills.join('、') || '无'}`,
+    `待补齐：${r.missingSkills.join('、') || '无'}`,
+    '',
+    '检查项：',
+    ...r.checks.map((item) => `${item.passed ? '✓' : '!'} ${item.label}：${item.detail}`),
+    '',
+    '个人总结草稿：',
+    r.optimizedSummary,
+    '',
+    '优化建议：',
+    ...r.suggestions.map((item, index) => `${index + 1}. ${item}`),
+    '',
+    '说明：本报告基于规则诊断，不替用户编造经历。'
+  ]
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `简历诊断报告_${new Date().toISOString().slice(0, 10)}.txt`
+  link.click()
+  URL.revokeObjectURL(url)
+  ElMessage.success('报告已导出')
+}
+
+// 历史列表时间格式
+function formatTime(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return String(value)
+  return date.toLocaleString('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+onMounted(loadHistory)
 </script>
 
 <template>
@@ -96,7 +205,10 @@ async function copySuggestions() {
         <h1 class="page-title">简历优化</h1>
         <p class="page-sub">粘贴简历和目标岗位，先诊断，再改。</p>
       </div>
-      <el-button plain @click="fillSample">填入示例</el-button>
+      <div class="header-actions">
+        <el-button plain @click="fillSample">填入示例</el-button>
+        <el-button plain :disabled="!result" @click="exportReport">导出报告</el-button>
+      </div>
     </div>
 
     <div class="resume-layout">
@@ -104,7 +216,7 @@ async function copySuggestions() {
       <section class="card input-card">
         <div class="section-head">
           <h2>简历与招聘要求</h2>
-          <span>只用于本次诊断，不会上传</span>
+          <span>诊断结果自动存档，方便回看</span>
         </div>
 
         <el-form label-position="top">
@@ -183,6 +295,9 @@ async function copySuggestions() {
               </strong>
               <strong v-else>未填招聘要求</strong>
               <p>{{ result.checks.filter((item) => item.passed).length }} / {{ result.checks.length }} 项检查通过</p>
+              <p v-if="deltaText" class="score-delta" :class="{ up: currentDelta > 0, down: currentDelta < 0 }">
+                {{ deltaText }}
+              </p>
             </div>
           </div>
 
@@ -232,7 +347,10 @@ async function copySuggestions() {
           <div class="summary-box">
             <div class="summary-head">
               <span>个人总结草稿</span>
-              <el-button link type="primary" @click="copySuggestions">复制全部</el-button>
+              <div class="summary-actions">
+                <el-button link type="primary" @click="copySuggestions">复制全部</el-button>
+                <el-button link type="primary" @click="exportReport">导出报告</el-button>
+              </div>
             </div>
             <p>{{ result.optimizedSummary }}</p>
             <p class="honesty-note">只写简历里真实做过的；没做过的先补项目，不要把“了解”写成“精通”。</p>
@@ -247,6 +365,39 @@ async function copySuggestions() {
         </template>
       </section>
     </div>
+
+    <!-- 诊断历史：每次诊断自动存档，支持回看、对比和删除 -->
+    <section v-loading="historyLoading" class="card history-card">
+      <div class="section-head">
+        <h2>诊断历史</h2>
+        <span>每次诊断自动存档 · 共 {{ history.length }} 次</span>
+      </div>
+
+      <div v-if="!history.length" class="empty-history">
+        还没有历史记录，完成一次诊断后会自动出现在这里。
+      </div>
+      <div v-else class="history-list">
+        <div v-for="item in history" :key="item.id" class="history-row">
+          <div class="history-score" :style="{ '--ring': scoreColor(item.score) }">
+            {{ item.score }}
+          </div>
+          <div class="history-main">
+            <strong>{{ item.targetTitle }}</strong>
+            <span>{{ formatTime(item.createdAt) }} · 命中 {{ item.matchedCount }} / 缺 {{ item.missingCount }}</span>
+          </div>
+          <span
+            class="history-delta"
+            :class="{ up: item.scoreDelta > 0, down: item.scoreDelta < 0 }"
+          >
+            {{ item.scoreDelta > 0 ? `+${item.scoreDelta}` : item.scoreDelta === 0 ? '首次' : item.scoreDelta }}
+          </span>
+          <div class="history-actions">
+            <el-button link type="primary" @click="viewHistory(item)">回看</el-button>
+            <el-button link type="danger" @click="removeHistory(item)">删除</el-button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -256,6 +407,105 @@ async function copySuggestions() {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 18px;
   align-items: start;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.summary-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.score-copy .score-delta {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.history-card {
+  margin-top: 18px;
+}
+
+.empty-history {
+  padding: 30px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.history-list {
+  display: grid;
+  gap: 2px;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 64px 112px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.history-row:first-child {
+  border-top: 0;
+}
+
+.history-score {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ring);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.history-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.history-main strong {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-main span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.history-delta {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.history-delta.up,
+.score-delta.up {
+  color: #059669;
+}
+
+.history-delta.down,
+.score-delta.down {
+  color: #dc2626;
+}
+
+.history-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .section-head {
@@ -600,6 +850,14 @@ async function copySuggestions() {
 
   .empty-state {
     min-height: 260px;
+  }
+
+  .history-row {
+    grid-template-columns: 44px minmax(0, 1fr) 64px;
+  }
+
+  .history-actions {
+    grid-column: 2 / -1;
   }
 }
 

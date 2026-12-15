@@ -29,6 +29,22 @@ CREATE TABLE IF NOT EXISTS jd_record (
 
 CREATE INDEX IF NOT EXISTS idx_jd_record_user ON jd_record(user_id);
 
+-- 简历诊断记录：每次诊断自动保存，支持历史回看和分数对比
+CREATE TABLE IF NOT EXISTS resume_record (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    -- 所属用户，用来做数据隔离
+    user_id BIGINT NOT NULL,
+    target_title VARCHAR(128),
+    score INT NOT NULL,
+    matched_count INT NOT NULL DEFAULT 0,
+    missing_count INT NOT NULL DEFAULT 0,
+    -- 完整诊断结果 JSON，方便原样回看和导出
+    result_json CLOB NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_resume_record_user ON resume_record(user_id);
+
 -- 投递记录：公司、岗位、状态、日期
 CREATE TABLE IF NOT EXISTS apply_record (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

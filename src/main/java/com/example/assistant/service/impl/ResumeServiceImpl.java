@@ -1,13 +1,20 @@
 package com.example.assistant.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.assistant.dto.ResumeCheck;
+import com.example.assistant.dto.ResumeHistoryItem;
 import com.example.assistant.dto.ResumeOptimizeRequest;
 import com.example.assistant.dto.ResumeOptimizeResponse;
+import com.example.assistant.entity.ResumeRecord;
+import com.example.assistant.mapper.ResumeRecordMapper;
 import com.example.assistant.service.ResumeService;
 import com.example.assistant.service.SkillMatcher;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -50,9 +57,11 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     private final SkillMatcher skillMatcher;
+    private final ResumeRecordMapper resumeRecordMapper;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public ResumeOptimizeResponse optimize(ResumeOptimizeRequest request) {
+    public ResumeOptimizeResponse optimize(Long userId, ResumeOptimizeRequest request) {
         String resume = request.getResumeText().trim();
         String jobDescription = request.getJobDescription() == null ? "" : request.getJobDescription().trim();
         String jobRequirements = request.getJobRequirements() == null ? "" : request.getJobRequirements().trim();
@@ -139,7 +148,7 @@ public class ResumeServiceImpl implements ResumeService {
                 metricCount, sections, actionLines, hasContact, charCount, score
         );
 
-        return new ResumeOptimizeResponse(
+        ResumeOptimizeResponse response = new ResumeOptimizeResponse(
                 score,
                 charCount,
                 new ArrayList<>(resumeSkills),
@@ -152,6 +161,83 @@ public class ResumeServiceImpl implements ResumeService {
                 suggestions,
                 buildSummary(targetTitle, matched, coreSkills, resumeSkills, missing)
         );
+
+        // 每次诊断自动存档，用户可以在历史里对比分数变化
+        saveHistory(userId, targetTitle, response);
+        return response;
+    }
+
+    /** 保存一次诊断结果，完整响应存成 JSON */
+    private void saveHistory(Long userId, String targetTitle, ResumeOptimizeResponse response) {
+        try {
+            ResumeRecord record = new ResumeRecord();
+            record.setUserId(userId);
+            record.setTargetTitle(targetTitle.isBlank() ? "未填写目标岗位" : targetTitle);
+            record.setScore(response.score());
+            record.setMatchedCount(response.matchedSkills().size());
+            record.setMissingCount(response.missingSkills().size());
+            record.setResultJson(objectMapper.writeValueAsString(response));
+            record.setCreatedAt(LocalDateTime.now());
+            resumeRecordMapper.insert(record);
+        } catch (JacksonException e) {
+            throw new IllegalStateException("保存诊断历史失败", e);
+        }
+    }
+
+    /** 当前用户的诊断历史，按时间倒序，并算出与上一次的分数变化 */
+    @Override
+    public List<ResumeHistoryItem> history(Long userId) {
+        List<ResumeRecord> records = resumeRecordMapper.selectList(
+                new LambdaQueryWrapper<ResumeRecord>()
+                        .eq(ResumeRecord::getUserId, userId)
+                        .orderByDesc(ResumeRecord::getCreatedAt)
+                        .orderByDesc(ResumeRecord::getId)
+        );
+        List<ResumeHistoryItem> items = new ArrayList<>();
+        for (int i = 0; i < records.size(); i++) {
+            ResumeRecord record = records.get(i);
+            int score = record.getScore() == null ? 0 : record.getScore();
+            int previous = i + 1 < records.size() && records.get(i + 1).getScore() != null
+                    ? records.get(i + 1).getScore()
+                    : score;
+            items.add(new ResumeHistoryItem(
+                    record.getId(),
+                    record.getTargetTitle(),
+                    score,
+                    score - previous,
+                    record.getMatchedCount() == null ? 0 : record.getMatchedCount(),
+                    record.getMissingCount() == null ? 0 : record.getMissingCount(),
+                    record.getCreatedAt()
+            ));
+        }
+        return items;
+    }
+
+    /** 查看某次诊断的完整结果，先校验归属 */
+    @Override
+    public ResumeOptimizeResponse detail(Long userId, Long id) {
+        ResumeRecord record = getOwnedRecord(userId, id);
+        try {
+            return objectMapper.readValue(record.getResultJson(), ResumeOptimizeResponse.class);
+        } catch (JacksonException e) {
+            throw new IllegalStateException("诊断记录解析失败", e);
+        }
+    }
+
+    /** 删除某次诊断记录，先校验归属 */
+    @Override
+    public void delete(Long userId, Long id) {
+        getOwnedRecord(userId, id);
+        resumeRecordMapper.deleteById(id);
+    }
+
+    /** 查询记录并校验归属，防止 A 用户看 B 用户的数据 */
+    private ResumeRecord getOwnedRecord(Long userId, Long id) {
+        ResumeRecord record = resumeRecordMapper.selectById(id);
+        if (record == null || !userId.equals(record.getUserId())) {
+            throw new IllegalArgumentException("诊断记录不存在");
+        }
+        return record;
     }
 
     /** 从招聘要求里拆出硬性技能或加分技能 */
