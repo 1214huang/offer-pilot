@@ -211,6 +211,7 @@ function logout() {
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -218,7 +219,24 @@ function logout() {
   border-radius: 8px;
   color: #a1a1aa;
   font-size: 13.5px;
-  transition: background 0.16s ease, color 0.16s ease;
+  transition: background var(--motion-fast) linear, color var(--motion-fast) linear;
+}
+
+.nav-item::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 6px;
+  height: 1px;
+  background: #fafafa;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-base) linear;
+}
+
+.nav-item.active::after {
+  transform: scaleX(1);
 }
 
 .nav-item:hover {

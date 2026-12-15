@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
   height: 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  transition: background 0.25s ease;
+  transition: background var(--motion-base) linear;
 }
 
 .goal-segments span.filled {
@@ -558,7 +558,7 @@ onBeforeUnmount(() => {
   height: 100%;
   min-width: 3px;
   border-radius: inherit;
-  transition: width 0.4s ease;
+  transition: width var(--motion-stage) linear;
 }
 
 .funnel-note {

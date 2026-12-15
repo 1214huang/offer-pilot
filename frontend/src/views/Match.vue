@@ -144,13 +144,14 @@ onMounted(loadHistory)
           <span v-if="result">记录 #{{ result.recordId }}</span>
         </div>
 
-        <div v-if="!result" class="empty-state">
-          <div class="empty-ring">0</div>
-          <strong>还没有匹配结果</strong>
-          <p>把左边的岗位描述粘进来，然后点“开始匹配”。</p>
-        </div>
+        <transition name="result" mode="out-in">
+          <div v-if="!result" key="empty" class="empty-state">
+            <div class="empty-ring">0</div>
+            <strong>还没有匹配结果</strong>
+            <p>把左边的岗位描述粘进来，然后点“开始匹配”。</p>
+          </div>
 
-        <template v-else>
+          <div v-else key="result" class="result-content">
           <div class="result-hero">
             <div class="score-ring" :style="{ '--score': result.score, '--ring': scoreColor(result.score) }">
               <div class="score-inner">
@@ -220,7 +221,8 @@ onMounted(loadHistory)
               <el-tag v-for="skill in result.jdSkills" :key="skill" effect="plain">{{ skill }}</el-tag>
             </div>
           </div>
-        </template>
+          </div>
+        </transition>
       </section>
     </div>
 
@@ -233,7 +235,7 @@ onMounted(loadHistory)
 
       <div v-if="historyLoading" class="empty">加载中...</div>
       <div v-else-if="!history.length" class="empty">还没有历史记录，先匹配一个岗位。</div>
-      <div v-else class="history-list">
+      <transition-group name="row" tag="div" class="history-list">
         <div v-for="item in history" :key="item.id" class="history-item">
           <div class="history-main">
             <strong>{{ item.title }}</strong>
@@ -249,7 +251,7 @@ onMounted(loadHistory)
             </el-tag>
           </div>
         </div>
-      </div>
+      </transition-group>
     </section>
   </div>
 </template>

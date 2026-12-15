@@ -61,7 +61,7 @@ function saveLogin(data) {
   localStorage.setItem('userId', data.userId)
 }
 
-// 从登录按钮中心出发，画一条向上弯折的曲线
+// 从登录按钮中心出发，用一条轻微右弯的线，正好落到成功勾选标记的位置
 function buildCurve() {
   const button = submitRef.value?.$el
   if (!button) return
@@ -70,17 +70,20 @@ function buildCurve() {
   const startX = rect.left + rect.width / 2
   const startY = rect.top + rect.height / 2
   const width = window.innerWidth
-  const endX = Math.min(width - 86, Math.max(width / 2 + 110, startX + 120))
-  const endY = 68
+  const height = window.innerHeight
+
+  // 成功页整体垂直居中，勾选圆标中心约在视口中线偏上 72px
+  const endX = width / 2
+  const endY = Math.max(150, height / 2 - 72)
+  const bow = Math.min(72, Math.max(36, width * 0.045))
 
   viewport.width = width
-  viewport.height = window.innerHeight
+  viewport.height = height
   curveEnd.x = endX
   curveEnd.y = endY
   curvePath.value = [
     `M ${startX} ${startY}`,
-    `C ${startX + 82} ${startY - 92}, ${startX + 8} ${startY - 190}, ${startX + 118} ${startY - 238}`,
-    `S ${endX - 94} ${endY + 104}, ${endX} ${endY}`
+    `C ${startX + bow} ${startY - 96}, ${endX + bow} ${endY + 96}, ${endX} ${endY}`
   ].join(' ')
 }
 
@@ -92,20 +95,22 @@ async function playSuccess(username) {
   await nextTick()
 
   const path = curveSvg.value?.querySelector('path')
+  let drawDuration = 520
   if (path) {
     const length = path.getTotalLength()
+    drawDuration = Math.min(720, Math.max(420, Math.round(length * 1.8)))
     path.style.strokeDasharray = `${length}`
     path.style.strokeDashoffset = `${length}`
     // 强制一次重排，让 transition 生效
     void path.getBoundingClientRect()
-    path.style.transition = 'stroke-dashoffset 760ms cubic-bezier(.65, 0, .35, 1)'
+    path.style.transition = `stroke-dashoffset ${drawDuration}ms linear`
     path.style.strokeDashoffset = '0'
   }
 
-  // 等曲线基本画完，再让成功页从底部升起
-  await new Promise((resolve) => setTimeout(resolve, 900))
+  // 线到达成功勾选位置后，再让成功页线性上移
+  await new Promise((resolve) => setTimeout(resolve, drawDuration + 40))
   successVisible.value = true
-  await new Promise((resolve) => setTimeout(resolve, 2000))
+  await new Promise((resolve) => setTimeout(resolve, 1800))
 }
 
 // 提交：先做表单校验，再根据当前模式调登录或注册
@@ -222,7 +227,7 @@ async function submit() {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="curveGradient" x1="0" y1="1" x2="1" y2="0">
+        <linearGradient id="curveGradient" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0%" stop-color="#fafafa" />
           <stop offset="100%" stop-color="#60a5fa" />
         </linearGradient>
@@ -242,7 +247,7 @@ async function submit() {
           </div>
           <span class="success-kicker">Welcome aboard</span>
           <h2>登录成功</h2>
-          <p>{{ successUser }}，正在进入你的工作台...</p>
+          <p>{{ successUser }}，正在进入你的投递工作台...</p>
           <div class="success-bar"><span></span></div>
         </div>
       </div>
@@ -297,7 +302,7 @@ async function submit() {
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease, filter 0.8s ease;
+  transition: transform var(--motion-stage, 520ms) linear, opacity var(--motion-stage, 520ms) linear;
 }
 
 .brand-mark {
@@ -337,7 +342,7 @@ async function submit() {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease, filter 0.8s ease;
+  transition: transform var(--motion-stage, 520ms) linear, opacity var(--motion-stage, 520ms) linear;
 }
 
 .login-center {
@@ -350,22 +355,20 @@ async function submit() {
   justify-content: center;
   gap: 28px;
   padding: 104px 24px 52px;
-  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease, filter 0.8s ease;
-  will-change: transform, opacity, filter;
+  transition: transform var(--motion-stage, 520ms) linear, opacity var(--motion-stage, 520ms) linear;
+  will-change: transform, opacity;
 }
 
-/* 成功页升起时，登录内容整体向上退场 */
+/* 成功页升起时，登录内容匀速向上退场 */
 .login-page.is-success .login-center {
-  transform: translateY(-18vh) scale(0.965);
+  transform: translateY(-14vh);
   opacity: 0;
-  filter: blur(12px);
 }
 
 .login-page.is-success .login-brand,
 .login-page.is-success .login-meta {
-  transform: translateY(-60px);
+  transform: translateY(-48px);
   opacity: 0;
-  filter: blur(6px);
 }
 
 .login-intro {
@@ -591,7 +594,7 @@ async function submit() {
 .curve-dot {
   fill: #fafafa;
   filter: drop-shadow(0 0 8px rgba(250, 250, 250, 0.9));
-  animation: dotPulse 1.2s ease-in-out infinite;
+  animation: dotPulse 1.2s linear infinite;
 }
 
 .success-screen {
@@ -666,33 +669,26 @@ async function submit() {
   height: 100%;
   border-radius: inherit;
   background: #fafafa;
-  animation: successLoad 1.2s ease-in-out infinite;
+  animation: successLoad 1.2s linear infinite;
 }
 
 .success-rise-enter-active {
-  animation: successRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: successRise 720ms linear both;
 }
 
 @keyframes successRise {
   0% {
-    transform: translateY(100%) scale(0.92);
+    transform: translateY(46px);
     opacity: 0;
-    filter: blur(18px);
-  }
-  55% {
-    transform: translateY(0) scale(1.035);
-    opacity: 1;
-    filter: blur(0);
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
     opacity: 1;
-    filter: blur(0);
   }
 }
 
 .success-rise-leave-active {
-  transition: opacity 0.24s ease;
+  transition: opacity var(--motion-fast, 140ms) linear;
 }
 
 .success-rise-leave-to {

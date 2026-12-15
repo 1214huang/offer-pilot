@@ -22,6 +22,12 @@
   --soft: #fafafa;
   --brand: #18181b;
   --brand-soft: #f4f4f5;
+
+  /* 动效 token：匀速、克制、只表达状态变化 */
+  --motion-fast: 140ms;
+  --motion-base: 260ms;
+  --motion-stage: 520ms;
+  --motion-ease: linear;
 }
 
 * {
@@ -134,7 +140,7 @@ textarea {
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
-  transition: border-color 0.16s ease, transform 0.16s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
 }
 
 .stat-card:hover {
@@ -212,6 +218,17 @@ textarea {
   font-weight: 500;
 }
 
+.el-button,
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper,
+.el-tag {
+  transition: border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease);
+}
+
 .el-card {
   border-radius: 14px;
 }
@@ -239,17 +256,65 @@ textarea {
 
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity var(--motion-stage) var(--motion-ease), transform var(--motion-stage) var(--motion-ease);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(8px);
 }
 
 .page-leave-to {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+/* 结果区：从输入到输出的线性过渡 */
+.result-enter-active,
+.result-leave-active {
+  transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+}
+
+.result-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.result-leave-to {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* 历史记录：新记录插入、旧记录让位 */
+.row-move,
+.row-enter-active,
+.row-leave-active {
+  transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease);
+}
+
+.row-enter-from,
+.row-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.row-leave-active {
+  position: absolute;
+}
+
+.history-list {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media (max-width: 900px) {

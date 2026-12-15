@@ -274,13 +274,14 @@ onMounted(loadHistory)
           <span v-if="result">{{ result.charCount }} 字</span>
         </div>
 
-        <div v-if="!result" class="empty-state">
-          <div class="empty-score">?</div>
-          <strong>还没有诊断结果</strong>
-          <p>把简历和招聘要求填进来，右侧会按硬性项和加分项拆解。</p>
-        </div>
+        <transition name="result" mode="out-in">
+          <div v-if="!result" key="empty" class="empty-state">
+            <div class="empty-score">?</div>
+            <strong>还没有诊断结果</strong>
+            <p>把简历和招聘要求填进来，右侧会按硬性项和加分项拆解。</p>
+          </div>
 
-        <template v-else>
+          <div v-else key="result" class="result-content">
           <div class="score-row">
             <div class="score-ring" :style="{ '--score': result.score, '--ring': scoreColor(result.score) }">
               <div class="score-inner">
@@ -362,7 +363,8 @@ onMounted(loadHistory)
               <li v-for="item in result.suggestions" :key="item">{{ item }}</li>
             </ul>
           </div>
-        </template>
+          </div>
+        </transition>
       </section>
     </div>
 
@@ -376,7 +378,7 @@ onMounted(loadHistory)
       <div v-if="!history.length" class="empty-history">
         还没有历史记录，完成一次诊断后会自动出现在这里。
       </div>
-      <div v-else class="history-list">
+      <transition-group name="row" tag="div" class="history-list">
         <div v-for="item in history" :key="item.id" class="history-row">
           <div class="history-score" :style="{ '--ring': scoreColor(item.score) }">
             {{ item.score }}
@@ -396,7 +398,7 @@ onMounted(loadHistory)
             <el-button link type="danger" @click="removeHistory(item)">删除</el-button>
           </div>
         </div>
-      </div>
+      </transition-group>
     </section>
   </div>
 </template>
